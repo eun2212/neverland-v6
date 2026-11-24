@@ -75,7 +75,7 @@
 #castle-room[data-shop="pairs"] .castle-bedroom{background-image:url("assets/shop-pairs.png")}
 #castle-room[data-shop="timing"] .castle-bedroom{background-image:url("assets/shop-timing.png")}
 .booth-guest{position:absolute;z-index:1;left:45%;bottom:12%;width:19%;aspect-ratio:1;pointer-events:none;background:center bottom/contain no-repeat;animation:booth-guest-idle 1.35s step-end infinite}
-.booth-guest[data-character="keeper"]{--guest-1:url("assets/booth-encounters/keeper-1.webp");--guest-2:url("assets/booth-encounters/keeper-2.webp");--guest-3:url("assets/booth-encounters/keeper-3.webp");background-image:var(--guest-1);transform:scale(1.12);transform-origin:bottom}
+.booth-guest[data-character="keeper"]{--guest-1:url("assets/booth-encounters/keeper-1.webp");--guest-2:url("assets/booth-encounters/keeper-2.webp");--guest-3:url("assets/booth-encounters/keeper-3.webp");left:41%;background-image:var(--guest-1);transform:scale(1.30);transform-origin:bottom}
 .booth-guest[data-character="reven"]{--guest-1:url("assets/booth-encounters/reven-1.webp");--guest-2:url("assets/booth-encounters/reven-2.webp");--guest-3:url("assets/booth-encounters/reven-3.webp");background-image:var(--guest-1);width:13%}
 @keyframes booth-guest-idle{0%,75%{background-image:var(--guest-1)}25%{background-image:var(--guest-2)}50%{background-image:var(--guest-3)}}
 #castle-room:has(.booth-threat:not([hidden])) .castle-bedroom{filter:grayscale(1) contrast(1.25)}
