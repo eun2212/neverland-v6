@@ -60,6 +60,8 @@ next();assert(dolls.every(doll=>!doll.visible),'ordinary park dolls stay outside
 const puddle=park.getObjectByName('keeper-melt-puddle');
 assert(puddle.visible,'passage keeper has a puddle');
 const keeper=park.children.find(o=>o.isSprite);
+assert.equal(keeper.center.y,0,'breathing is anchored at the bottom');
+assert.equal(keeper.position.y,0,'Keeper stays anchored to the ground during breathing');
 const shader={uniforms:{},fragmentShader:T.ShaderLib.sprite.fragmentShader};
 keeper.material.onBeforeCompile(shader);
 assert(shader.uniforms.keeperMeltMap.value?.isTexture);
@@ -71,6 +73,7 @@ next();
 assert.match(keeper.material.map.name,/keeper-final-10-stay/);
 assert(!puddle.visible,'final effect replaces the pastel puddle');
 reduced=true;next();assert.equal(shader.uniforms.keeperGlitch.value,0,'reduced motion keeps the final glitch static');
+assert.equal(keeper.scale.y,3,'reduced motion keeps Keeper breathing static');
 reduced=false;Object.assign(browser.neverlandWorld.state.config,{exit:false,confronting:false,keeperMelt:0});
 next();assert.match(keeper.material.map.name,/keeper-v3-01-basic/);
 
@@ -105,6 +108,7 @@ const train=park.getObjectByName('north-coaster-train');
 assert.equal(train.children.length,3);
 const start=train.children[0].position.clone();
 now=5000;next();
+assert(keeper.scale.y>3,'Keeper expands gently while breathing');
 assert(train.children[0].position.distanceTo(start)>3,'train travels on the track');
 const fireworks=park.getObjectByName('coaster-fireworks');
 assert(fireworks.visible&&fireworks.children.some(burst=>burst.visible),'fireworks appear during the ride');

@@ -310,7 +310,7 @@ keeperSprite.material.onBeforeCompile=shader=>{
   .replace('#include <map_fragment>','#include <map_fragment>\nvec4 melt=texture2D(keeperMeltMap,vMapUv);diffuseColor.rgb=mix(diffuseColor.rgb,melt.rgb,melt.a);float red=step(.22,diffuseColor.r-max(diffuseColor.g,diffuseColor.b))*step(vMapUv.y,.83);diffuseColor.r*=1.-keeperGlitch*red*.23;');
 };
 keeperSprite.material.customProgramCacheKey=()=> 'keeper-crayon-melt';
-keeperSprite.scale.set(2,3,1);scene.add(keeperSprite);
+keeperSprite.center.set(.5,0);keeperSprite.scale.set(2,3,1);scene.add(keeperSprite);
 const keeperPool=new T.Mesh(new T.PlaneGeometry(2.15,1.45),new T.MeshBasicMaterial({
  map:keeperMelt.poolTexture(T),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1
 }));
@@ -369,7 +369,9 @@ function render(){requestAnimationFrame(render);const t=clock.getElapsedTime(),s
  water.material.color.setHSL(.49,.47,.36+Math.sin(t*.8)*.015);
  ripple.offset.set(t*.008,t*.014);fallTexture.offset.y=t*.5;
  const nextKeeperPose=state.config.confronting?'08':document.getElementById('keeper')?.dataset.pose||'00';const finalKeeper=!!(state.config.exit||state.config.confronting),textureKey=nextKeeperPose+(finalKeeper?'final':'');if(textureKey!==lastKeeperPose){keeperSprite.material.map=keeperTexture(nextKeeperPose,finalKeeper);keeperSprite.material.needsUpdate=true;lastKeeperPose=textureKey;}
- keeperSprite.visible=state.config.keeperIntroduced&&document.body.classList.contains('exploring');if(state.keeper){keeperSprite.position.set(state.keeper.x,1.5+L.terrain(state.keeper.x,state.keeper.z),state.keeper.z);}
+ const breath=reduced?0:.5-.5*Math.cos(t*1.55);
+ keeperSprite.scale.set(2*(1+.014*breath),3*(1+.012*breath),1);
+ keeperSprite.visible=state.config.keeperIntroduced&&document.body.classList.contains('exploring');if(state.keeper){keeperSprite.position.set(state.keeper.x,L.terrain(state.keeper.x,state.keeper.z),state.keeper.z);}
  clueGroups.forEach((g,i)=>g.visible=state.config.free);
  const revealed=state.config.exit;exitGroup.visible=particles.visible=revealed;if(revealed){const r=L.rides[state.config.exitRide],x=r.control[0]+4,z=r.control[1]+2,a=state.exitReveal.age;exitGroup.position.set(x,0,z);exitGroup.scale.y=Math.max(.015,Math.min(1,(a-.8)/3.2));for(let i=0;i<particleList.length;i++){const ang=t*.6+i*2.4,radius=a<4?3.5*(1-exitGroup.scale.y)+.7:1.5;particleList[i].position.set(x+Math.cos(ang)*radius,.2+(t*.7+i*.31)%5,z+Math.sin(ang)*radius);}}
  revealBeams.visible=revealed&&state.exitReveal.age<6&&!(window.NEVERLAND_TOOLS?.settings.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches);if(revealBeams.visible){const r=L.rides[state.config.exitRide];revealBeams.position.set(r.control[0]+4,0,r.control[1]+2);beamMaterial.opacity=.13*(1-state.exitReveal.age/6);}
@@ -377,7 +379,7 @@ function render(){requestAnimationFrame(render);const t=clock.getElapsedTime(),s
  coasterModel.update(camera,!!state.passage||!!state.interior||!!state.config.epilogue);
  const inPassage=!!state.passage,inside=!!state.interior||inPassage;for(const object of[stat,boatPivot,wheel,carousel,tea])object.visible=!inside;dreamStage.update(t,inside);
  if(inside){keeperSprite.visible=false;clueGroups.forEach(o=>o.visible=false);exitGroup.visible=particles.visible=revealBeams.visible=waypoint.visible=false;}
- if(inPassage){keeperSprite.visible=true;keeperSprite.position.set(0,1.5,state.player.z+4);keeperSprite.material.fog=false;}else keeperSprite.material.fog=true;
+ if(inPassage){keeperSprite.visible=true;keeperSprite.position.set(0,0,state.player.z+4);keeperSprite.material.fog=false;}else keeperSprite.material.fog=true;
  const rideCamera=rideModels.update(state,t);if(rideCamera){camera.position.copy(rideCamera.position);camera.rotation.order='YXZ';camera.rotation.set(rideCamera.pitch,rideCamera.yaw,rideCamera.roll);}
  const fractureView=fracture.update(state,t);combineMat.uniforms.vision.value=state.interior?.ride===3?1:fractureView?fractureView.vision:-1;combineMat.uniforms.aspect.value=w/h;combineMat.uniforms.mazeLight.value=state.interior?.ride===3?((window.NEVERLAND_TOOLS?.settings.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches)?.6:(t%4.8<.65?1:.045)):-1;
  if(fractureView){camera.position.copy(fractureView.position);camera.rotation.order='YXZ';camera.rotation.set(fractureView.pitch,fractureView.yaw,0);}
