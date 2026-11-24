@@ -10,8 +10,8 @@
  const css=document.createElement('style');
  css.textContent=`
  .stage.neverland-duo .keeper{display:block!important;left:3%!important;right:auto!important;transform:none!important;width:39%!important;height:83%!important;bottom:-3%!important;object-position:center bottom!important;z-index:2!important;opacity:1!important}
- .stage.neverland-duo .duo-cat-portrait{display:block;position:absolute;z-index:2;right:9%;top:var(--reven-top,12%);width:min(27vw,30dvh,220px,var(--reven-space,220px));height:auto;object-fit:contain;pointer-events:none}
- @media(max-width:700px){.stage.neverland-duo .keeper{left:-10%!important;width:68%!important;height:75%!important;bottom:2%!important}.stage.neverland-duo .duo-cat-portrait{right:5%;width:min(38vw,26dvh,170px,var(--reven-space,170px))}}
+ .stage.neverland-duo .duo-cat-portrait{display:block;position:absolute;z-index:2;left:71%;top:var(--reven-top,36%);transform:translateX(-50%);width:min(27vw,30dvh,220px,var(--reven-space,220px));height:auto;object-fit:contain;pointer-events:none}
+ @media(max-width:700px){.stage.neverland-duo .keeper{left:-10%!important;width:68%!important;height:75%!important;bottom:2%!important}.stage.neverland-duo .duo-cat-portrait{width:min(38vw,26dvh,170px,var(--reven-space,170px))}}
  `;
  document.head.append(css);
  function end(){
@@ -33,10 +33,12 @@
   if(dialog&&typeof ResizeObserver!=='undefined'){
    const align=()=>{
     if(!cat)return;
-    const stageTop=stage.getBoundingClientRect().top;
-    const space=Math.max(0,dialog.getBoundingClientRect().top-stageTop-8);
+    const frame=stage.getBoundingClientRect();
+    const space=Math.max(0,dialog.getBoundingClientRect().top-frame.top-8);
     cat.style.setProperty('--reven-space',space+'px');
-    cat.style.setProperty('--reven-top',Math.max(0,space-cat.offsetHeight)+'px');
+    const height=cat.offsetHeight;
+    const preferredTop=frame.height*.48-height/2;
+    cat.style.setProperty('--reven-top',Math.max(0,Math.min(preferredTop,space-height))+'px');
    };
    layoutObserver=new ResizeObserver(align);
    layoutObserver.observe(stage);layoutObserver.observe(dialog);
