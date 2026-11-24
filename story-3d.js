@@ -6,7 +6,7 @@ let free3d=false,intro3d=false,firstLever3d=false,atControl3d=false,atExit3d=fal
 const controls3d=window.NEVERLAND_LAYOUT.rides.map(r=>r.control);
 const cluePositions3d=window.NEVERLAND_LAYOUT.clues;
 let pendingRideResult=null,forcedRide3d=null;
-function playRideClues3d(lines,done){(lines.some(line=>line[0]==='고양이')&&window.NEVERLAND_DUO?.play||story)(lines,done);}
+function playRideClues3d(lines,done){(lines.some(line=>line[0]==='레벤')&&window.NEVERLAND_DUO?.play||story)(lines,done);}
 let mirrorChaseTimer=null,mirrorChaseRunning=false,mirrorVisit=0;
 function cancelMirrorChase3d(){
  clearTimeout(mirrorChaseTimer);mirrorChaseTimer=null;mirrorVisit++;
@@ -29,10 +29,10 @@ function offerMirrorGuide3d(){
  cancelMirrorChase3d();mirrorChaseRunning=false;
  if(world3d.state.interior?.ride!==3)return;
  const visit=mirrorVisit;
- modal('<h1>거울 속 고양이</h1><img class="mascot-portrait" src="assets/mascot-cat.png" alt="별을 단 고양이"><p>고양이가 앞발로 어두운 회랑을 가리킨다. 함께 길을 찾아줄까?</p><button type="button" id="mirror-guide-yes">고양이의 도움을 받는다</button><button type="button" id="mirror-guide-no">혼자 길을 찾는다</button>');
+ modal('<h1>거울 속 레벤</h1><img class="mascot-portrait" src="assets/reven/10.png" alt="레벤"><p>레벤이 앞발로 어두운 회랑을 가리킨다. 함께 길을 찾아줄까?</p><button type="button" id="mirror-guide-yes">레벤의 도움을 받는다</button><button type="button" id="mirror-guide-no">혼자 길을 찾는다</button>');
  $('mirror-guide-yes').onclick=()=>{
   if(mirrorVisit!==visit||world3d.state.interior?.ride!==3)return;
-  explore3d('고양이를 따라 흰 출구를 찾아가세요.');
+  explore3d('레벤을 따라 흰 출구를 찾아가세요.');
   window.NEVERLAND_MASCOT?.enableMirrorGuide();
   mirrorChaseTimer=setTimeout(()=>startMirrorChase3d(visit),30000);
  };

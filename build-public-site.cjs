@@ -8,6 +8,8 @@ for(const file of new Set(runtime)){const destination=path.join(target,file);fs.
 fs.mkdirSync(path.join(target,'assets'),{recursive:true});
 const assets=fs.readdirSync(path.join(source,'assets')).filter(file=>/\.(webp|wav)$/.test(file)||/^keeper-final-\d{2}-[a-z-]+\.png$/.test(file)||['mascot-cat.png','mascot-pursuer-face.png','castle-bedroom.png','shop-drinks.png','shop-candy.png','shop-rings.png','shop-stars.png','shop-pairs.png','shop-timing.png','bedroom-player-male.png','bedroom-player-female.png','bedroom-walk-male.png','bedroom-walk-female.png','keeper-campus.png','1d58883c9e687b99069f.png','174bf17bf4ad207648c0.png'].includes(file));
 for(const file of assets)fs.copyFileSync(path.join(source,'assets',file),path.join(target,'assets',file));
+const reven=path.join('assets','reven');
+fs.cpSync(path.join(source,reven),path.join(target,reven),{recursive:true});
 
 for(const file of runtime){const content=fs.readFileSync(path.join(source,file),'utf8');for(const match of content.matchAll(/assets\/[A-Za-z0-9_.-]+\.(?:webp|png|wav)/g))if(!fs.existsSync(path.join(target,match[0])))throw Error('Missing asset: '+match[0]);}
 console.log('Prepared '+new Set(runtime).size+' runtime files and '+assets.length+' assets.');

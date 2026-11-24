@@ -200,13 +200,14 @@
  };
  function encounter(place){
   const text=encounters[place];
-  window.NEVERLAND_DIALOGUE?.record('고양이',text);
+  window.NEVERLAND_DIALOGUE?.record('레벤',text);
   return text;
  }
  function catDialogue(emergency=false,place=null){
   const text=place?encounter(place):emergency?'고양이가 비상정지 손잡이를 당깁니다. 기구가 움직이기 전에 잠겼습니다. 장치를 다시 맞추세요.':'푸른 눈의 렉돌이 다리에 몸을 비비고 별 모양 전구를 켭니다.';
-  if(!place)window.NEVERLAND_DIALOGUE?.record('고양이',text);
-  modal('<h1>별빛 고양이</h1><img class="mascot-portrait" src="assets/mascot-cat.png" alt="작은 모자와 금빛 장식을 한 렉돌"><p>'+text+'</p><p>고양이: “재미있게 놀고 있지? 조금만 더 함께 있자.”</p><button type="button" id="mascot-return">돌아가기</button>');
+  if(!place)window.NEVERLAND_DIALOGUE?.record('레벤',text);
+  const portrait=emergency?'assets/reven/12.png':place==='ride'?'assets/reven/08.png':'assets/reven/02.png';
+  modal('<h1>레벤</h1><img class="mascot-portrait" src="'+portrait+'" alt="레벤"><p>'+text+'</p><p>레벤: “재미있게 놀고 있지? 조금만 더 함께 있자.”</p><button type="button" id="mascot-return">돌아가기</button>');
   $('mascot-return').onclick=()=>explore3d();
   $('mascot-return').focus?.();
  }
@@ -226,8 +227,8 @@
    const origin=world3d.state.player;
    reveal={};
    (window.NEVERLAND_DUO?.play||story)([
-    ['','렉돌이 발치에 몸을 비빈다. 목에 달린 별이 꺼지자, 고양이의 등이 솟구치고 앞발이 바닥을 긁는다. 푸른 눈이 금빛으로 변한다.'],
-    ['네버랜드','네가 나가면 불이 꺼질 거야. 또 아무도 없잖아.'],
+    ['','레벤이 발치에 몸을 비빈다. 목에 달린 별이 꺼지자, 고양이의 등이 솟구치고 앞발이 바닥을 긁는다. 푸른 눈이 금빛으로 변한다.',null,'12'],
+    ['네버랜드','네가 나가면 불이 꺼질 거야. 또 아무도 없잖아.',null,'07'],
     ['키퍼','그만해. 이번에는 이 사람을 보내 줘.'],
     ['','고양이가 있던 자리에서 거대한 형체가 일어선다. 난간이 솟아 길을 여러 갈래로 가른다. 키퍼가 열쇠를 꺾어 열린 문틈에 끼운다.'],
     ['키퍼','제가 남긴 별을 따라가요. 문이 닫히기 전에 건너요!']
