@@ -121,7 +121,16 @@ leave.onclick();assert.equal(returns,1);assert(!browser.NEVERLAND_COASTER.active
 next();assert(!fireworks.visible,'fireworks disappear after leaving');
 console.log('PASS: direct lever entry, three-car motion, station return, and reduced-motion camera.');
 
-const transformation=browser.NEVERLAND_MASCOT_SCENE(T,new T.Scene());
+const spritePark=new T.Scene();
+const transformation=browser.NEVERLAND_MASCOT_SCENE(browser.THREE,spritePark);
+const reven=spritePark.getObjectByName('park-ragdoll');
+assert(reven.isSprite,'park Reven is a camera-facing 2D sprite');
+const outside={player:{x:0,z:0},config:{free:true}};
+browser.NEVERLAND_MASCOT={catSpot:{x:3,z:3}};
+assert.deepEqual([0,.25,.5].map(t=>{
+ transformation.update(outside,t,false);
+ return reven.material.map.name;
+}),[1,2,3].map(frame=>'assets/booth-encounters/reven-'+frame+'.webp'));
 browser.NEVERLAND_MASCOT={reveal:{}};
 transformation.update(browser.neverlandWorld.state,10,false);
 assert(transformation.escape.getObjectByName('transforming-ragdoll').visible);

@@ -25,6 +25,7 @@
   if(window.NEVERLAND_MASCOT?.active)return '마지막 추격 중에는 저장할 수 없습니다.';
   const world=world3d.state;
   if(window.NEVERLAND_BOOTH_GAMES?.active)return '미니게임을 마치고 공원으로 돌아오면 저장할 수 있습니다.';
+  if(window.NEVERLAND_ROOM?.boothThreat)return '괴물에게서 벗어난 뒤 저장할 수 있습니다.';
   if(window.NEVERLAND_COASTER?.active)return '롤러코스터에서 공원으로 돌아오면 저장할 수 있습니다.';
   if(window.carnivalScene?.castleEntering||window.NEVERLAND_ROOM?.transitioning)return '침실 장면이 끝나면 저장할 수 있습니다.';
   if(window.NEVERLAND_TOOLS?.testing)return '제작 테스트 중에는 저장할 수 없습니다.';
@@ -104,6 +105,10 @@
      (progress.target!==null&&(!arrayOf(progress.target,Number.isFinite)||progress.target.length!==2)))return false;
   if(room!==null&&(!object(room)||!hasFields(room,['first','windowView'],v=>typeof v==='boolean')))return false;
   if(room?.shop!==undefined&&(![...window.NEVERLAND_LAYOUT.shops,...window.NEVERLAND_LAYOUT.games].some(shop=>shop.id===room.shop)||room.first||room.windowView))return false;
+  const boothIds=window.NEVERLAND_LAYOUT.games.map(booth=>booth.id);
+  if(story.boothVisits!==undefined&&(!object(story.boothVisits)||
+    !Object.entries(story.boothVisits).every(([id,state])=>boothIds.includes(id)&&['escaped','cleared'].includes(state))))return false;
+  if(room?.guest!==undefined&&(!boothIds.includes(room.shop)||!['keeper','reven'].includes(room.guest)))return false;
   if(room?.pose!==undefined&&!window.NEVERLAND_BEDROOM_MOVEMENT?.valid(room.pose,room.shop))return false;
   if(story.phase!==(room?.first?'profile':'main')||
      (room?.first&&(progress.free||progress.intro||progress.firstLever||story.exit)))return false;
@@ -117,6 +122,7 @@
   queue=[];after=null;puzzle=null;
   Object.assign(s,decode(story,['name','gender','temper','phase','actions','dollMemories',...storyNumbers,...storyFlags],storySets));
   s.catStopUsed=story.catStopUsed===true;
+  s.boothVisits=story.boothVisits??{};
  Object.assign(keeperStoryState,decode(keeper,['dream','stance',...keeperNumbers,...keeperFlags],keeperSets));
   free3d=progress.free;intro3d=progress.intro;firstLever3d=progress.firstLever;target3d=progress.target;
   close();

@@ -73,10 +73,13 @@
    if(where==='coaster-force')document.querySelector('.safetybar__refuse')?.click();
    else if(where==='coaster-running'){const handle=document.querySelector('.safetybar__handle');handle?.dispatchEvent(new KeyboardEvent('keydown',{key:'End',bubbles:true}));}
   }
-  else if(where==='booth'||where==='booth-play'){
+  else if(['booth','booth-play','booth-threat','booth-keeper','booth-reven'].includes(where)){
    const booth=window.NEVERLAND_LAYOUT.games.find(game=>game.id===id);if(!booth){explore3d();return;}
    const pos=window.NEVERLAND_LAYOUT.boothExit(booth);world3d.jumpToPark(pos.x,pos.z,pos.yaw);explore3d(booth.name+' · 부스 앞 테스트');
    if(where==='booth-play')window.NEVERLAND_BOOTH_GAMES?.open(booth.id,()=>explore3d());
+   if(where==='booth-threat')openShop3d(booth,null,'threat');
+   if(where==='booth-keeper')openShop3d(booth,null,'keeper');
+   if(where==='booth-reven')openShop3d(booth,null,'reven');
   }
   else if(where==='dream'){world3d.unlockFracture();s.visited=new Set([0]);keeperStoryState.dream='';dreamAnswer(['doubt','comfort','accuse'].includes(id)?id:'doubt');}
   else if(where==='park'){s.ride=id;world3d.jumpToPark(controls3d[id][0],controls3d[id][1]+5);explore3d('공원으로 돌아왔습니다. 제작 메뉴에서 다음 장면으로 이동할 수 있습니다.');}
@@ -109,7 +112,7 @@
   });
   card(ridesGrid,window.NEVERLAND_LAYOUT.coaster.name,'안전바와 강제 조작, 주행 카메라',[['안전바',()=>jump('coaster')],['키퍼 개입',()=>jump('coaster-force')],['운행 중',()=>jump('coaster-running')]]);
   const boothGrid=group('미니게임 부스','공원 안 부스 위치와 실제 게임 화면');
-  for(const booth of window.NEVERLAND_LAYOUT.games)card(boothGrid,booth.name,'부스 입구 또는 게임을 바로 열기',[['부스 앞',()=>jump('booth',booth.id)],['게임 시작',()=>jump('booth-play',booth.id)]]);
+  for(const booth of window.NEVERLAND_LAYOUT.games)card(boothGrid,booth.name,'부스 입구와 내부 이벤트',[['부스 앞',()=>jump('booth',booth.id)],['게임 시작',()=>jump('booth-play',booth.id)],['흑백 부스',()=>jump('booth-threat',booth.id)],['키퍼 대기',()=>jump('booth-keeper',booth.id)],['레벤 대기',()=>jump('booth-reven',booth.id)]]);
   const endingGrid=group('엔딩','각 결말의 실제 공간을 미리보기');
   for(let id=1;id<=5;id++)card(endingGrid,String(id).padStart(2,'0')+' · '+endingData[id][0],'수집 기록에 저장되지 않습니다.',[['미리보기',()=>jump('ending',id)]]);
   const bottom=node('div','',host);bottom.className='dev-console__footer';action(bottom,'현재 기구에서 공원으로',()=>jump('park',s.ride||0));action(bottom,'타이틀 · 일반 플레이',()=>jump('title'));

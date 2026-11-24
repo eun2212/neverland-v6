@@ -22,6 +22,18 @@ tools.jump('incident',1);test(keeperStoryState.incidents.size===1&&s.phase==='st
 tools.jump('coaster-force');test(window.NEVERLAND_COASTER.active&&forced>=4,'coaster force opens and invokes refusal');
 tools.jump('coaster-running');test(window.NEVERLAND_COASTER.active&&keyEvents.at(-1)==='End','coaster running uses real end input');
 for(const booth of window.NEVERLAND_LAYOUT.games){tools.jump('booth',booth.id);test(!window.NEVERLAND_BOOTH_GAMES.active,'booth entry remains in world');tools.jump('booth-play',booth.id);test(window.NEVERLAND_BOOTH_GAMES.active&&boothId===booth.id,'actual booth opens '+booth.id);}
+const booth=window.NEVERLAND_LAYOUT.games[0];
+let roomOptions;
+window.NEVERLAND_ROOM={open(options){roomOptions=options;},close(){}};
+tools.jump('booth-threat',booth.id);
+test(roomOptions.encounter==='threat','glitch preview uses the booth room');
+roomOptions.escape();roomOptions.leave();
+openShop3d(booth);test($('speaker').textContent==='키퍼'&&$('choices').children.length===2,'Keeper interrupts re-entry');
+$('choices').children[0].onclick();
+openShop3d(booth);$('choices').children[1].onclick();
+test(roomOptions.encounter==='returned'&&s.boothVisits[booth.id]==='cleared','ignoring Keeper restores the booth with Reven');
+roomOptions.leave();
+openShop3d(booth);test(roomOptions.encounter==='reven','resolved booth never repeats its threat');
 tools.jump('dream','accuse');test(keeperStoryState.dream==='accuse','dream shortcut records selected branch');
 test(destroyed>0,'opening a different checkpoint destroys old mounted control');
 test(tools.testing,'new checkpoints stay in test mode');tools.jump('title');test(!tools.testing&&s.phase==='profile','title exits testing');

@@ -16,6 +16,15 @@
     <button type="button" class="room-record" data-room="record" aria-label="음악"></button>
     <button type="button" class="room-photo" data-room="photo" aria-label="앨범"></button>
     <span class="room-avatar" aria-hidden="true"><span class="room-sprite"></span></span>
+    <span class="booth-guest" role="img" hidden></span>
+    <div class="booth-threat" hidden>
+     <img src="assets/booth-encounters/pursuer.webp" alt="입을 크게 벌린 흑백 괴물">
+     <div class="booth-threat-actions">
+      <p role="status">오른쪽에서 무언가 다가온다.</p>
+      <button type="button" data-booth-escape>부스 밖으로 도망친다 · Esc</button>
+      <button type="button" data-booth-retry hidden>다시 시도</button>
+     </div>
+    </div>
     <span class="room-exit-art" aria-hidden="true"><span></span></span>
    </div>
    <div class="castle-window-view" hidden>
@@ -40,7 +49,11 @@
  const ctx=canvas.getContext('2d');
  const copy=room.querySelector('.castle-room-copy');
  const media=matchMedia('(prefers-reduced-motion: reduce)');
- let options=null,frame=0,windowStart=0;
+ let options=null,frame=0,windowStart=0,threatTimer=null;
+ const guest=room.querySelector('.booth-guest');
+ const threat=room.querySelector('.booth-threat');
+ const escapeButton=room.querySelector('[data-booth-escape]');
+ const retryButton=room.querySelector('[data-booth-retry]');
  const movement=window.NEVERLAND_BEDROOM_MOVEMENT;
  const avatar=room.querySelector('.room-avatar');
  const sprite=avatar.querySelector('.room-sprite');
@@ -51,7 +64,7 @@
  let pose={...movement.entrance},walkFrame=0,lastWalk=0,exit=null,walkAge=0,nearest=null,lookLeft=false;
  const reduced=()=>media.matches||window.NEVERLAND_TOOLS?.settings.reduced;
  const available=()=>options&&!bedroom.hidden&&!window.NEVERLAND_SAVES?.open&&
-  !window.NEVERLAND_TOOLS?.open&&!window.NEVERLAND_DIALOGUE?.open&&!window.NEVERLAND_BOOTH_GAMES?.active;
+  !window.NEVERLAND_TOOLS?.open&&!window.NEVERLAND_DIALOGUE?.open&&!window.NEVERLAND_BOOTH_GAMES?.active&&threat.hidden;
  function clearMovement(){keys.clear();touches.clear();}
  function paintAvatar(moving=false){
   avatar.style.left=pose.x*100+'%';
@@ -110,6 +123,10 @@
  }
  function keyName(event){return event.key.length===1?event.key.toLowerCase():event.key;}
  window.addEventListener('keydown',event=>{
+  if(options&&!threat.hidden&&event.key==='Escape'&&
+     !window.NEVERLAND_TOOLS?.open&&!window.NEVERLAND_SAVES?.open&&!window.NEVERLAND_DIALOGUE?.open){
+   event.preventDefault();event.stopImmediatePropagation();escapeButton.click();return;
+  }
   if(!available()||event.altKey||event.ctrlKey||event.metaKey)return;
   const key=keyName(event);
   if(!(key in movement.directions)&&key!=='e')return;
@@ -147,6 +164,28 @@
   const el=document.createElement('button');
   el.type='button';el.textContent=label;el.onclick=action;copy.append(el);
  }
+ function stopThreat(){
+  if(threatTimer!==null)clearTimeout(threatTimer);
+  threatTimer=null;threat.hidden=true;delete threat.dataset.phase;
+ }
+ function startThreat(){
+  stopThreat();
+  threat.hidden=false;threat.dataset.phase='approach';
+  threat.querySelector('p').textContent='오른쪽에서 무언가 다가온다. 문이 닫히기 전에 나가야 한다.';
+  escapeButton.textContent='부스 밖으로 도망친다 · Esc';retryButton.hidden=true;
+  escapeButton.focus();
+  threatTimer=setTimeout(()=>{
+   threatTimer=null;threat.dataset.phase='caught';
+   threat.querySelector('p').textContent='게임 오버 · 괴물이 출구를 막았다.';
+   escapeButton.textContent='공원으로 돌아간다';retryButton.hidden=false;retryButton.focus();
+  },6500);
+ }
+ escapeButton.onclick=()=>{
+  if(!options||threat.hidden)return;
+  if(threat.dataset.phase==='approach')options.escape();
+  options.leave();
+ };
+ retryButton.onclick=startThreat;
  // Draw the wax marks once so the grain stays fixed as the rides move.
  const grain=document.createElement('canvas');
  grain.width=960;grain.height=450;
@@ -325,7 +364,7 @@
   if(action==='window'){look(true);return;}
   if(options.shop?.symbol){
    const booth=options.shop;
-   window.NEVERLAND_BOOTH_GAMES.open(booth.id,()=>use.focus());
+   window.NEVERLAND_BOOTH_GAMES.open(booth.id,()=>use.focus(),{reven:guest.dataset.character==='reven'});
    return;
   }
   if(options.shop){
@@ -363,7 +402,8 @@
   get active(){return !!options;},
   get cue(){return view.hidden?'bedroom':'window';},
   get transitioning(){return !!exit;},
-  get checkpoint(){return options?{first:options.first,windowView:!view.hidden,pose:{...pose},...(options.shop?{shop:options.shop.id}:{})}:null;},
+  get boothThreat(){return !threat.hidden;},
+  get checkpoint(){return options?{first:options.first,windowView:!view.hidden,pose:{...pose},...(options.shop?{shop:options.shop.id}:{}),...(!guest.hidden?{guest:guest.dataset.character}:{})}:null;},
   open(next){
    options=next;room.hidden=false;bedroom.hidden=false;view.hidden=true;controls.hidden=false;
    const saved=next.roomSave?.pose;
@@ -380,8 +420,16 @@
    sprite.style.setProperty('--room-idle',male?'url(assets/bedroom-player-male.png)':'url(assets/bedroom-player-female.png)');
    sprite.style.setProperty('--room-walk',male?'url(assets/bedroom-walk-male.png)':'url(assets/bedroom-walk-female.png)');
    message('방향키나 WASD로 움직이세요. 물건 가까이에서 E를 누르세요.');
+   stopThreat();
+   const occupant=next.encounter==='returned'?'reven':next.encounter;
+   guest.hidden=occupant!=='reven'&&occupant!=='keeper';
+   guest.dataset.character=guest.hidden?'':occupant;
+   guest.setAttribute('aria-label',occupant==='keeper'?'키퍼':'레벤');
+   if(occupant==='keeper')message('키퍼: 오셨군요. 준비되면 시작하세요. 저는 여기서 기다릴게요.');
+   if(occupant==='reven')message(next.encounter==='returned'?'부스는 처음처럼 환하다. 레벤이 꼬리를 흔든다. “왔어? 기다리고 있었어.”':'레벤이 안에서 꼬리를 살랑이며 기다리고 있다.');
    if(next.windowView)look(true);else{startWalking();room.querySelector('h1').focus();}
+   if(occupant==='threat')startThreat();
   },
-  close(){cancelAnimationFrame(frame);cancelAnimationFrame(walkFrame);clearMovement();room.hidden=true;options=null;exit=null;}
+  close(){stopThreat();cancelAnimationFrame(frame);cancelAnimationFrame(walkFrame);clearMovement();room.hidden=true;options=null;exit=null;}
  };
 })();

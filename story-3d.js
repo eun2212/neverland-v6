@@ -126,14 +126,32 @@ function openCastle3d(first=false,windowView=false,roomSave=null){
   leave:()=>leaveCastle3d(first)
  });
 }
-function openShop3d(shop,roomSave=null){
- world3d.configure({paused:true});
- window.NEVERLAND_ROOM.open({first:false,windowView:false,roomSave,shop,gender:s.gender,leave(){
-  window.NEVERLAND_ROOM.close();
-  world3d.placeAtShopDoor(shop);
-  explore3d(shop.name+' 앞');
-  $('walking-map').focus?.();
- }});
+function openShop3d(shop,roomSave=null,preview){
+ const visits=s.boothVisits??={};
+ const enter=encounter=>{
+  world3d.configure({paused:true});
+  window.NEVERLAND_ROOM.open({first:false,windowView:false,roomSave,shop,gender:s.gender,encounter,
+   escape(){visits[shop.id]='escaped';},
+   leave(){
+    window.NEVERLAND_ROOM.close();
+    world3d.placeAtShopDoor(shop);
+    explore3d(encounter==='threat'&&visits[shop.id]==='escaped'?'문턱을 넘어 밖으로 뛰쳐나왔다. 부스 안쪽은 고요하다.':shop.name+' 앞');
+    $('walking-map').focus?.();
+   }
+  });
+ };
+ if(!shop.symbol||roomSave){enter(roomSave?.guest);return;}
+ if(visits[shop.id]==='escaped'){
+  close();
+  say('키퍼','잠깐만요. 지금은 들어가지 마세요. 그 문은 제가 잡고 있을게요.',[
+   ['문 앞에서 물러난다',()=>explore3d()],
+   ['그래도 들어간다',()=>{visits[shop.id]='cleared';explore3d();enter('returned');}]
+  ]);
+  return;
+ }
+ if(visits[shop.id]==='cleared'){enter('reven');return;}
+ const roll=preview?0:Math.random();
+ enter(preview||(roll<.13?'threat':roll<.34?'reven':roll<.52?'keeper':undefined));
 }
 tutorial=function(){firstLever3d=true;target3d=controls3d[0];explore3d('공원 남쪽 후크의 마지막 항해 입구에서 E로 승선하세요. 배 안에서 좌석에 앉아 레버를 조작합니다.');};
 hub=function(text){

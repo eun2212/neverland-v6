@@ -10,6 +10,8 @@ const assets=fs.readdirSync(path.join(source,'assets')).filter(file=>/\.(webp|wa
 for(const file of assets)fs.copyFileSync(path.join(source,'assets',file),path.join(target,'assets',file));
 const reven=path.join('assets','reven');
 fs.cpSync(path.join(source,reven),path.join(target,reven),{recursive:true});
+const encounters=path.join('assets','booth-encounters');
+fs.cpSync(path.join(source,encounters),path.join(target,encounters),{recursive:true});
 
 for(const file of runtime){const content=fs.readFileSync(path.join(source,file),'utf8');for(const match of content.matchAll(/assets\/[A-Za-z0-9_.-]+\.(?:webp|png|wav)/g))if(!fs.existsSync(path.join(target,match[0])))throw Error('Missing asset: '+match[0]);}
 console.log('Prepared '+new Set(runtime).size+' runtime files and '+assets.length+' assets.');

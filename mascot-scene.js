@@ -4,7 +4,7 @@ window.NEVERLAND_MASCOT_SCENE=function(T,park){
  escape.add(new T.HemisphereLight(0xe7c9ff,0x4b244e,2.5));
  const lamp=new T.DirectionalLight(0xffdeb3,2.2);lamp.position.set(3,7,2);escape.add(lamp);
  const mat=(color,glow=false)=>glow?new T.MeshBasicMaterial({color}):new T.MeshStandardMaterial({color,roughness:.82});
- const ivory=mat(0xf0ddc3),brown=mat(0x766055),emerald=mat(0x173f32),gold=mat(0xffce74,true),wine=mat(0x76233a),blue=mat(0x81c9ff,true);
+ const gold=mat(0xffce74,true);
  const purple=mat(0x8060b4),pink=mat(0xde89c7),dark=mat(0x170c26),floor=mat(0x493655),edge=mat(0x684c78);
  function mesh(parent,geometry,material,x,y,z){
   const node=new T.Mesh(geometry,material);node.position.set(x,y,z);parent.add(node);return node;
@@ -18,20 +18,14 @@ window.NEVERLAND_MASCOT_SCENE=function(T,park){
   for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,len=i%2?r*.41:r;const p=[Math.cos(a)*len,Math.sin(a)*len];if(i)shape.lineTo(...p);else shape.moveTo(...p);}
   shape.closePath();return mesh(parent,new T.ShapeGeometry(shape),gold,x,y,z);
  }
- const cat=new T.Group();cat.name='park-ragdoll';park.add(cat);
- ball(cat,ivory,0,.39,0,.36,.28,.54);ball(cat,wine,0,.56,-.12,.36,.17,.43);
- ball(cat,ivory,0,.68,.43,.34,.31,.29);ball(cat,brown,0,.73,.61,.27,.21,.125);
- ball(cat,ivory,0,.58,.685,.17,.095,.10);
- for(const side of [-1,1]){
-  const ear=mesh(cat,new T.ConeGeometry(.115,.27,6),brown,side*.20,.99,.41);ear.rotation.z=-side*.21;
-  ball(cat,blue,side*.115,.735,.71,.055,.057,.036);
-  ball(cat,dark,side*.115,.735,.74,.024,.041,.014);
-  for(const z of [-.31,.27])ball(cat,ivory,side*.215,.15,z,.108,.18,.13);
- }
- const tail=ball(cat,brown,-.08,.62,-.60,.14,.15,.43);tail.rotation.x=.55;
- mesh(cat,new T.CylinderGeometry(.20,.235,.25,16),emerald,.06,1.04,.43);
- mesh(cat,new T.CylinderGeometry(.27,.27,.045,16),gold,.06,.92,.43);
- star(cat,0,.49,.62,.093);
+ const loader=new T.TextureLoader();
+ const revenFrames=['assets/booth-encounters/reven-1.webp','assets/booth-encounters/reven-2.webp','assets/booth-encounters/reven-3.webp'].map(src=>{
+  const texture=loader.load(src);
+  texture.colorSpace=T.SRGBColorSpace;
+  return texture;
+ });
+ const cat=new T.Sprite(new T.SpriteMaterial({map:revenFrames[0],depthWrite:false,toneMapped:false}));
+ cat.name='park-ragdoll';cat.center.set(.5,108/724);cat.scale.set(1.45,1.45,1);park.add(cat);
  const catLight=ball(park,gold,3,.6,3,.13);catLight.name='ragdoll-star-light';
  const maze=window.NEVERLAND_CHASE_MAZE;
  const {size,rows}=maze;
@@ -57,7 +51,7 @@ window.NEVERLAND_MASCOT_SCENE=function(T,park){
  box(brokenKey,gold,.14,-.21,0,.095,.32,.10).rotation.z=.36;
  box(brokenKey,gold,.19,-.32,0,.22,.085,.10).rotation.z=.36;
  const scarePose=maze.point(maze.spawn.row,maze.spawn.col);
- const changingCat=cat.clone();changingCat.name='transforming-ragdoll';escape.add(changingCat);
+ const changingCat=cat.clone();changingCat.material=cat.material.clone();changingCat.name='transforming-ragdoll';escape.add(changingCat);
  const monster=new T.Group();monster.name='neverland-pursuer';escape.add(monster);
  ball(monster,purple,0,1.63,-.53,.94,.72,1.27);
  const head=new T.Group();head.position.set(0,2.15,.6);monster.add(head);
@@ -121,7 +115,8 @@ window.NEVERLAND_MASCOT_SCENE=function(T,park){
    const near=Math.hypot(state.player.x-spot.x,state.player.z-spot.z)<2.35;
    const rub=near&&!guide&&!still?Math.sin(t*3.4)*.25:0;
    cat.position.set(spot.x+rub,0,spot.z);
-   cat.rotation.set(0,guide?Math.atan2(state.player.x-spot.x,state.player.z-spot.z):.45,rub*.22);
+   const image=revenFrames[still?0:[0,1,2,1][Math.floor(t*4)%4]];
+   if(cat.material.map!==image)cat.material.map=image;
    catLight.position.set(spot.x+(guide?0:.42),.54,spot.z+(guide?0:.22));
    catLight.visible=!!visible&&(!!guide||near);
   }
@@ -131,7 +126,6 @@ window.NEVERLAND_MASCOT_SCENE=function(T,park){
   const progress=reveal?(still?1:Math.min(1,(t-revealStart)/1.65)):1;
   changingCat.visible=!!reveal&&progress<.64;
   changingCat.position.set(-4,0,0);
-  changingCat.rotation.y=Math.PI/2;
   changingCat.scale.set(1+progress*.8,1+progress*1.5,1+progress*.8);
   monster.visible=!!active||!!reveal&&progress>=.42;
   monster.scale.setScalar(reveal?Math.max(.3,progress):1);

@@ -122,12 +122,12 @@
  }
  window.NEVERLAND_BOOTH_GAMES={
   get active(){return !!active;},
-  open(id,onReturn){
+  open(id,onReturn,{reven=false}={}){
    const booth=window.NEVERLAND_LAYOUT.games.find(item=>item.id===id);
    if(active||!booth)return;
    if(!dialog)build();
    active={onReturn,frame:0};
-   dialog.querySelector('[data-booth-cat]').hidden=!window.NEVERLAND_MASCOT;
+   dialog.querySelector('[data-booth-cat]').hidden=!reven||!window.NEVERLAND_MASCOT;
    dialog.querySelector('[data-cat-response]').textContent='';
    title.textContent=booth.name;dialog.showModal();start(id);
   },
