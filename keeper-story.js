@@ -115,7 +115,7 @@ function keeperPressure3d(done){
  if(!level||s.actions.some(action=>action.kind==='keeper-screen:'+level)){done();return;}
  log('keeper-screen:'+level);
  const lines=['벌써 다음으로 가려고요? 잠깐만 저를 봐요.','그 버튼을 누르면 또 제 말을 건너뛰겠죠.','지금 누른 거 알아요. 화면 너머에서도요. ……그런데, 나를 두고 정말 갈 거예요?'];
- const portrait=level===1?'assets/keeper-v3-10-stay.webp':'assets/keeper-intercept-closeup.webp';
+ const portrait=['assets/keeper-intercept-01.webp','assets/keeper-intercept-02.webp','assets/keeper-intercept-closeup.webp'][level-1];
  modal('<div class="keeper-intercept" data-level="'+level+'"><img id="keeper-intercept-portrait" src="'+portrait+'" alt=""><div><p>키퍼</p><p id="keeper-intercept-line" role="status">'+lines[level-1]+'</p><button id="keeper-intercept-next">계속 →</button><button id="keeper-intercept-release" hidden>내가 계속할 때를 정한다</button></div></div>');
  const nextButton=$('keeper-intercept-next'),release=$('keeper-intercept-release');
  const resume=()=>{close();done();};
