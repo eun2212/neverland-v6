@@ -1,7 +1,7 @@
 #final-chase-status{position:fixed;top:12%;left:50%;transform:translateX(-50%);z-index:42;max-width:90%;padding:.65rem 1rem;background:#211733ed;color:#fff0c9;border:1px solid #b88ad1;border-radius:.55rem;text-align:center}
 #final-chase-status[hidden]{display:none}
 .chase-active #walking-map,.chase-active #walking-help,.chase-active #scenic-view,.chase-active #walk-journal{display:none!important}
-.mascot-portrait{display:block;width:min(100%,30rem);max-height:45dvh;object-fit:contain;margin:auto;border-radius:.6rem}
+.mascot-portrait{display:block;width:min(100%,13rem,26dvh);height:auto;object-fit:contain;margin:auto}
 #chase-touch-controls{display:none}
 @media (any-pointer:coarse){
  .chase-active #chase-touch-controls{position:fixed;z-index:43;bottom:max(1rem,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(3,auto);gap:.3rem;touch-action:none;user-select:none}
