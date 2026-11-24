@@ -26,7 +26,6 @@ window.NEVERLAND_LAYOUT=(()=>{
   for(const x of[-6.6,6.6])b(x,this.entry[1],2.4,2.4);
   const [left,right,back,front]=this.coaster.bounds;
   b((left+right)/2,(back+front)/2,right-left,front-back);
-  for(const r of this.rides)b(r.control[0],r.control[1],.7,.7);
   for(const x of[-29.6,-16.4])b(x,-6,.3,10);b(-23,-11,13,.3);for(const x of[-27,-23,-19])b(x,-7,.18,5);
   return c;
  }

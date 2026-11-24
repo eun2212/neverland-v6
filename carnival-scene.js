@@ -24,7 +24,7 @@ function sunburst(x,y,z,r,p=stat){torus(x,y,z,r,.08,'gold',p);torus(x,y,z,r*.73,
 function column(x,z,h=3,p=stat){cylinder(x,0,z,.3,.25,'stone',p);cylinder(x,.25,z,.21,.23,'gold',p);cylinder(x,.48,z,.13,h-.65,'green',p);cylinder(x,h-.17,z,.25,.17,'gold',p);}
 function railing(a,b,p=stat){const dist=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(dist/1.6);for(let i=0;i<=n;i++){const t=i/n,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;beam([x,.12,z],[x,1.13,z],.045,'green',p);ball(x,1.2,z,.075,'gold',p);if(i<n){const u=(i+.5)/n,xx=a[0]+(b[0]-a[0])*u,zz=a[1]+(b[1]-a[1])*u;torus(xx,.65,zz,.29,.018,'gold',p);}}beam([a[0],.3,a[1]],[b[0],.3,b[1]],.035,'green',p);beam([a[0],1.08,a[1]],[b[0],1.08,b[1]],.045,'gold',p);}
 function railCircle(x,z,r,skip=.3,p=stat){for(let i=0;i<32;i++){const a=i/32*Math.PI*2,b=(i+1)/32*Math.PI*2;if(Math.abs(Math.sin(a))<skip||Math.abs(Math.cos(a))<skip)continue;railing([x+Math.cos(a)*r,z+Math.sin(a)*r],[x+Math.cos(b)*r,z+Math.sin(b)*r],p);}}
-function lamp(x,z){column(x,z,3);beam([x,2.7,z],[x,3.3,z],.05);ball(x,3.2,z,.2,'bulb');cylinder(x,3.0,z,.26,.07,'gold');cylinder(x,3.42,z,.28,.2,'green',stat,.04);ball(x,3.68,z,.08);for(const d of[-1,1]){curve([[x,2.8,z],[x+d*.4,3,z],[x+d*.6,2.85,z]],.035);ball(x+d*.6,2.72,z,.12,'bulb');}cube(x+.35,1.7,z,.55,.85,.035,'red');sunburst(x+.62,2.15,z+.025,.16);}
+function lamp(x,z){column(x,z,3);beam([x,2.7,z],[x,3.3,z],.05);ball(x,3.2,z,.2,'bulb');cylinder(x,3.0,z,.26,.07,'gold');cylinder(x,3.42,z,.28,.2,'green',stat,.04);ball(x,3.68,z,.08);for(const d of[-1,1]){curve([[x,2.8,z],[x+d*.4,3,z],[x+d*.6,2.85,z]],.035);ball(x+d*.6,2.72,z,.12,'bulb');}}
 function flowerbed(x,z,r=1.1){cylinder(x,-.02,z,r,.26,'stone');torus(x,.27,z,r,.05,'gold',stat,true);for(let i=0;i<14;i++){const a=random()*6.28,rr=Math.sqrt(random())*r*.8;ball(x+Math.cos(a)*rr,.4+random()*.2,z+Math.sin(a)*rr,.24,'leaf');for(let k=0;k<2;k++)ball(x+Math.cos(a)*rr+(random()-.5)*.3,.65+random()*.1,z+Math.sin(a)*rr+(random()-.5)*.3,.11,i%4?'rose':'yellow');}}
 function tree(x,z,h=5){cylinder(x,0,z,.16,h*.55,'wood');if(random()<.35){for(let j=0;j<3;j++){const o=mesh(geometries.cone,j%2?'leafLight':'leaf');o.position.set(x,h*.45+j*h*.17,z);o.scale.set(h*.2-j*.18,h*.7-j*.3,h*.2-j*.18);}}else{for(let j=0;j<7;j++){const a=j/7*6.283,rr=j===0?0:h*.16;const o=ball(x+Math.cos(a)*rr,h*.65+Math.sin(j*2)*h*.1,z+Math.sin(a)*rr,h*.24,j%2?'leafLight':'leaf');o.scale.y=1.3;}}}
 function bench(x,z,angle=0){const p=new T.Group();stat.add(p);p.position.set(x,0,z);p.rotation.y=angle;for(const xx of[-.8,.8]){cube(xx,0,0,.08,.6,.6,'green',p);beam([xx,.3,-.2],[xx,1,-.25],.04,'gold',p);}for(let i=0;i<4;i++)cube(0,.45,-.25+i*.15,1.9,.07,.12,'wood',p);for(let i=0;i<3;i++)cube(0,.65+i*.14,-.3,1.9,.1,.07,'wood',p);}
@@ -245,10 +245,10 @@ for(const x of[-29.5,-26,-20,-16.5])column(x,1,4.7);glassDome(mx,mz,7.7,4.8,2.3)
 const tx=23,tz=-5;cylinder(tx,0,tz,6.8,.25,'stone');torus(tx,4.8,tz,6.8,.075,'gold',stat,true);for(let i=0;i<20;i++){const a=i/20*6.283;bulb(tx+Math.cos(a)*6.8,4.75,tz+Math.sin(a)*6.8,.09);if(i%2===0)flagline([tx+Math.cos(a)*6.8,4.7,tz+Math.sin(a)*6.8],[tx,5.4,tz]);}for(let i=0;i<10;i++){const a=i/10*6.283;column(tx+Math.cos(a)*6.6,tz+Math.sin(a)*6.6,5);}const tea=new T.Group();tea.position.set(tx,.3,tz);scene.add(tea);activeGroups.push(tea);cylinder(0,0,0,6,.15,'red',tea);const cups=[];
 function cup(parent,x,z,i){const g=new T.Group();g.position.set(x,.15,z);parent.add(g);const pts=[new T.Vector2(.6,0),new T.Vector2(1,.2),new T.Vector2(1.1,.8),new T.Vector2(1.15,1.15),new T.Vector2(1.03,1.15),new T.Vector2(.94,.45),new T.Vector2(.56,.12)];mesh(new T.LatheGeometry(pts,24),i%2?'green':'red',g);torus(0,1.15,0,1.12,.05,'gold',g,true);torus(1.3,.7,0,.42,.08,'gold',g);cylinder(0,.1,0,.55,.16,'gold',g);sunburst(0,.7,1.05,.22,g);return g;}
 for(let i=0;i<5;i++){const a=i/5*6.283;cups.push(cup(tea,Math.cos(a)*3.7,Math.sin(a)*3.7,i));}const pot=ball(0,.95,0,.9,'cream',tea);pot.scale.y=1.15;cylinder(0,1.7,0,.7,.18,'gold',tea,.3);ball(0,2.05,0,.16,'gold',tea);curve([[.5,1,0],[1.25,1.3,0],[1.45,1.9,0]],.18,'gold',tea);torus(-1,.95,0,.6,.1,'gold',tea);
-// Dense but unobstructed paths: lanterns, roses, resting places, perimeter garden and flags.
+// Keep the central paths and ride entrances clear.
 for(let z=5;z>=-55;z-=8)for(const x of[-34,34]){lamp(x,z);flowerbed(x+1.5,z,1);}
-for(const z of[7,-5,-40,-55])for(const x of[-7,7]){lamp(x,z);if(z!==-5)flowerbed(x+(x<0?-2:2),z,1.0);}
-for(const [x,z,a]of [[-12,5,0],[12,5,Math.PI],[-12,-42,0],[12,-42,Math.PI],[-32,-22,Math.PI/2],[32,-22,-Math.PI/2]]){bench(x,z,a);flowerbed(x,z+2,.9);}
+for(const z of[7,-5,-40])for(const x of[-7,7])lamp(x,z);
+for(const [x,z,a]of [[-32,-22,Math.PI/2],[32,-22,-Math.PI/2]]){bench(x,z,a);flowerbed(x,z+2,.9);}
 for(let z=-58;z<=17;z+=5)for(const x of[-36.7,36.7])tree(x,z,4+random()*2);for(let x=-32;x<=32;x+=5){const northHeight=4+random()*2;
  if(Math.abs(x)>30)tree(x,-58,northHeight);else random();
  if(Math.abs(x)>13)tree(x,17,3.5+random());}
@@ -257,14 +257,24 @@ for(let z=-70;z<=30;z+=7)for(const x of[-45,45])tree(x+(random()-.5)*5,z,5+rando
  if(Math.abs(x)>32)tree(x,z,height);else random();
 }
 for(const [x,z]of [[-54,-20],[54,-20],[-35,-81],[20,-83]]){const hill=ball(x,-2,z,10,'leaf');hill.scale.set(1.7,.7,1.3);}
+// The closed canvas tents sit entirely beyond the park fence.
+for(const [x,z,r,h] of [[-84,18,5,4],[-86,-36,6,5],[84,4,5,4],[86,-53,6,5],[-43,-105,6,4],[-27,-111,7,5],[-8,-104,6,5],[10,-110,7,5],[30,-104,5,4]]){
+ cylinder(x,-.45,z,r,h,'red',stat,r,16);
+ for(let i=0;i<16;i+=2){
+  const angle=(i+.5)*Math.PI/8;
+  const stripe=cube(x+Math.sin(angle)*r*.982,-.45,z+Math.cos(angle)*r*.982,r*.37,h,.1,'cream');
+  stripe.rotation.y=angle;
+ }
+ canopy(x,z,r+.25,h-.45,r*.63);
+}
 for(const z of[5,-18,-39,-54])flagline([-33,5,z],[33,5,z]);for(let z=-95;z<61;z+=2){railing([-74,z],[-74,z+2]);railing([74,z],[74,z+2]);}for(let x=-74;x<74;x+=2)railing([x,-95],[x+2,-95]);
 for(let i=0;i<20;i++){const a=i/20*6.283;if(Math.abs(Math.sin(a))<.24||Math.abs(Math.cos(a))<.24)continue;flowerbed(Math.cos(a)*20.2,-24+Math.sin(a)*20.2,.8);}
 for(const r of L.rides){if(r.id==='captain')continue;for(let i=0;i<12;i++){const a=i/12*6.283;if(Math.sin(a)>.72)continue;flowerbed(r.x+Math.cos(a)*8.2,r.z+Math.sin(a)*8.2,.7);}}
-for(const [x,z]of [[-6,16],[6,16],[-6,5],[6,5],[-8,-53],[8,-53]]){flowerbed(x,z,1.5);for(let j=0;j<3;j++)ball(x,1.2+j*.55,z,.65-j*.12,j%2?'leaf':'leafLight');}
 for(const [x,z]of [[0,12],[-23,-44],[23,-5],[0,-24]]){const light=new T.PointLight(0xffb54d,65,18,2);light.position.set(x,4.3,z);scene.add(light);}
-for(const r of L.rides){const [x,z]=r.control;cube(x,0,z,.75,.95,.7,'green');cube(x,.95,z,.9,.1,.8,'gold');sunburst(x,1.17,z+.38,.18);beam([x,1,z],[x+.2,1.5,z],.05,'red');ball(x+.2,1.55,z,.1,'red');torus(x,.025,z+1.25,.5,.035,'gold',stat,true);}
-for(const r of L.rides){const[x,z]=r.control;for(const dx of[-1.15,1.15])beam([x+dx,0,z-.6],[x+dx,3.1,z-.6],.08,'green');beam([x-1.15,3.1,z-.6],[x+1.15,3.1,z-.6],.1,'gold');sunburst(x,3.45,z-.6,.35);for(let i=0;i<9;i++)bulb(x-1+i*.25,3.08,z-.5,.07);}
-// Named boards are above the existing control arches, clear of walking paths.
+// Named boards span the entrances without a pedestal in the walking path.
+for(const {control:[x,z]} of L.rides){
+ for(const dx of[-2.55,2.55])beam([x+dx,0,z-.52],[x+dx,4.3,z-.52],.1,'green');
+}
 // The six titles are decorative; Korean navigation and ride logic stay intact.
 const rideSignSpecs=[
  {id:'captain',title:"Hook's Last Voyage",kind:'rideVoyage'},
