@@ -89,7 +89,7 @@ function sync3d(){
  restrictForcedChoices3d();
  document.body.classList.toggle('exploring',roaming);document.body.classList.toggle('forced-boarding',forcedRide3d!==null);
  document.getElementById('world-caption').hidden=!roaming;
- world3d.configure({storyPhase:s.phase,paused:mirrorChaseRunning||!roaming||!!window.NEVERLAND_CHAPTER?.active||!!window.NEVERLAND_BOOTH_GAMES?.active||!!window.NEVERLAND_COASTER?.active||!!window.carnivalScene?.castleEntering||!!window.NEVERLAND_ROOM?.active||!!window.carnivalScene?.overview,free:free3d,intro:intro3d,keeperIntroduced:s.keeperIntroduced,keeperMelt,forcedRide:forcedRide3d===null?-1:forcedRide3d,ride:s.ride,cleared:[...s.cleared],clues:[...s.clues],exit:s.exit,exitRide:s.exitRide,target:target3d,confronting:confronting3d});
+ world3d.configure({storyPhase:s.phase,paused:mirrorChaseRunning||!roaming||!!window.NEVERLAND_CHAPTER?.active||!!window.NEVERLAND_BOOTH_GAMES?.active||!!window.NEVERLAND_COASTER?.active||!!window.carnivalScene?.castleEntering||!!window.NEVERLAND_ROOM?.active||!!window.carnivalScene?.overview,free:free3d,intro:intro3d,firstCaptainRide:firstLever3d,keeperIntroduced:s.keeperIntroduced,keeperMelt,forcedRide:forcedRide3d===null?-1:forcedRide3d,ride:s.ride,cleared:[...s.cleared],clues:[...s.clues],exit:s.exit,exitRide:s.exitRide,target:target3d,confronting:confronting3d});
  if(inPassage){$('walk-title').textContent='장막 너머';$('walk-objective').textContent='뒤에서 키퍼의 목소리가 들린다. “제 목소리 들려요? 이제 눈을 떠요.” · 마우스 드래그 / ← →로 뒤를 돌아보세요.';$('ride-panel').hidden=true;return;}
  $('walk-title').textContent=world3d.state.interior?window.NEVERLAND_INTERIORS[world3d.state.interior.ride].name:rides[s.ride].name+' · 네버랜드';
  $('walk-progress').textContent='정상 탑승 '+s.cleared.size+' / 5 · 조사한 흔적 '+s.clues.size+' / 5';
@@ -202,6 +202,13 @@ function finishFracture3d(){
 }
 
 world3d.connect(action=>{
+ if(action.type==='captain-detour'){
+  const objective=$('walk-objective').textContent;
+  say('키퍼','잠깐만요, 손님. 아직은 제 안내를 따라주셔야겠죠? 후크의 마지막 항해가 먼저예요. 이쪽으로 와 주세요.',[
+   ['후크의 마지막 항해로 돌아가기',()=>explore3d(objective)]
+  ]);
+  return;
+ }
  if(action.type==='mascot'){window.NEVERLAND_MASCOT.catDialogue(false,action.place);return;}
  if(action.type==='booth-game'){openShop3d(window.NEVERLAND_LAYOUT.games.find(game=>game.id===action.game));return;}
  if(action.type==='coaster'&&window.NEVERLAND_COASTER){

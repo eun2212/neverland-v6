@@ -128,8 +128,14 @@ for(const [roll,bad] of [[.74,true],[.75,false]]){
 // Run real renderer controls in a VM, with only WebGL and DOM surfaces stubbed.
 sandbox.Math.random=Math.random;
 run('newGame();intro();drain();');
+handlers.keydown({key:'s',repeat:false,preventDefault(){}});
+for(let i=0;i<110;i++)frame((i+3)*1000/60);
+handlers.keyup({key:'s'});
+test(run("$('speaker').textContent==='키퍼'&&$('text').textContent.includes('제 안내')&&world3d.state.config.paused"),'keeper stops a detour before orientation');
+test(run('worldQA.player.z>=world3d.state.config.target[1]-7'),'detour cannot cross the opening boundary');
+run("$('choices').children[0].onclick();test(intro3d&&!world3d.state.config.paused,'dismissing the warning resumes the opening route')");
 handlers.keydown({key:'w',repeat:false,preventDefault(){}});
-for(let i=0;i<700;i++)frame((i+3)*1000/60);
+for(let i=110;i<700;i++)frame((i+3)*1000/60);
 test(run('s.keeperIntroduced'),'walking triggers original keeper greeting');
 run('drain()');test(run('firstLever3d'),'tutorial waits for physical lever');
 run(`world3d.configure({paused:false});`);
