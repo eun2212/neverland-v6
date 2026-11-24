@@ -110,6 +110,16 @@
     function keyup(e) {if(dirs[e.key]) {e.preventDefault(); held=null;}}
     function checkCaught() {
       if (phase==='chase' && player.x===monster.x && player.y===monster.y) {
+        if(options.onRescue?.()){
+          held=null;caption.textContent='';
+          monster={x:COLS-2,y:1};
+          if(monster.x===player.x&&monster.y===player.y)monster={x:1,y:1};
+          lastMonster=performance.now()+2000;
+          const hand=document.createElement('img');
+          hand.src='assets/keeper-captain-lever-hand.png';hand.alt='';hand.className='keeper-silent-rescue';
+          overlay.append(hand);hand.addEventListener('animationend',()=>hand.remove(),{once:true});
+          return;
+        }
         phase='caught'; held=null; caption.textContent='붙잡혔다… Enter를 눌러 다시 도망치세요.';
       }
     }

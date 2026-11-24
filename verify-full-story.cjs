@@ -96,7 +96,7 @@ for(const temper of ['confident','moderate','timid'])for(const topicName of ['ri
  const before=[s.K,s.N,s.I].join();scoreReply(topicName,index);test([s.K,s.N,s.I].join()===before,'reply scored once '+temper+topicName+index);
 }
 startMain();s.ride=2;investigate3d();drain();const score=s.N;investigate3d();drain();test(s.N===score&&s.clues.has(2),'clue score only once');
-startMain();s.cleared=new Set([1,2,3]);s.visited=new Set([0,1,2]);s.N=5;checkExit();test(s.exit,'exit discovery');finale();test($('stage').classList.contains('walking'),'finale requires walking to exit');test(target3d!==null,'exit direction marked');
+startMain();s.cleared=new Set([1,2,3]);s.visited=new Set([0,1,2]);s.N=5;checkExit();test(!s.exit,'three rides cannot open the exit');s.cleared.add(4);log('key-first-voyage');checkExit();test(!s.exit,'coaster fragment is required');log('coaster-story-complete');checkExit();test(s.exit,'six distinct fragments open the exit');finale();test($('stage').classList.contains('walking'),'finale requires walking to exit');test(target3d!==null,'exit direction marked');
 startMain();openPuzzle();test(s.phase==='main'&&target3d,'ride menu requires walking to control');
 startMain();s.K=10;s.M=4;s.N=12;s.I=5;s.wins=3;s.cleared=new Set([1,2,3]);
 for(const method of ['challenge','memory','trust'])test(victory(method),'final victory '+method);

@@ -28,7 +28,15 @@
  const priorSay=say;say=function(who,text,options){
   priorSay(who,text,options);
   history.push({who:$('speaker').textContent,text:$('text').textContent});
-  continuation=options?.length===1&&options[0][1]===next?options[0][1]:null;
+  continuation=options?.length===1&&options[0][1]===next?next:null;
+  if(continuation&&who==='키퍼'&&window.neverlandWorld?.state.config.free&&!s.exit){
+   const shownAt=Date.now();
+   continuation=()=>{
+    if(mode==='skip'||(mode==='manual'&&Date.now()-shownAt<650))log('keeper-rushed');
+    next();
+   };
+   const button=$('choices').children[0];if(button)button.onclick=continuation;
+  }
   if(!continuation)mode='manual';deadline=Date.now()+delay();refresh();
  };
  const priorNewGame=newGame;newGame=function(...args){closeLog();stop();continuation=null;history.length=0;const result=priorNewGame(...args);refresh();return result;};

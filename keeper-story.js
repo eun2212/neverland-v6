@@ -15,7 +15,7 @@ function keeperOrientation3d(){
 function keeperOrientationMenu(){
  say('키퍼','서두르지 않아도 돼요. 궁금한 것부터 물어보세요.',[
   ['지금 무슨 상황인가요?',()=>keeperBeat([['키퍼','당신은 후크의 마지막 항해를 기다리다가 잠들었어요. 지금은 손님들이 모두 돌아간 뒤고요.'],['키퍼','정문은 닫혔지만 다른 길이 있어요. 저는 당신이 여기 있는 동안 안내를 맡을 거예요.'],[s.name,'그는 내가 어디서 잠들었는지 묻지도 않고 알고 있다.']],keeperOrientationMenu)],
-  ['무엇을 해야 돌아갈 수 있나요?',()=>keeperBeat([['키퍼','먼저 중앙의 후크의 마지막 항해에서 장치 쓰는 법을 익혀요. 그다음에는 서로 다른 놀이기구를 타고, 각 구역의 금빛 흔적을 살펴보세요.'],['키퍼','세 곳 이상 무사히 타고 길에 관한 단서를 모으면, 어느 구역에 바깥으로 이어지는 문이 드러나요. 문을 찾은 뒤에도 준비할 시간은 있어요.'],['키퍼','처음에는 누구나 돌아가고 싶어 해요. ……처음 오신 분들은요.']],keeperOrientationMenu)],
+  ['무엇을 해야 돌아갈 수 있나요?',()=>keeperBeat([['키퍼','먼저 중앙의 후크의 마지막 항해에서 장치 쓰는 법을 익혀요. 그다음에는 서로 다른 놀이기구를 타고, 각 구역의 금빛 흔적을 살펴보세요.'],['키퍼','여섯 놀이기구에는 열쇠 조각이 하나씩 있어요. 전부 모으면…… 바깥으로 통하는 문이 열릴 거예요.'],['키퍼','처음에는 누구나 돌아가고 싶어 해요. ……처음 오신 분들은요.']],keeperOrientationMenu)],
   ['걷기와 지도 사용법을 알려줘요',()=>keeperBeat([['키퍼','WASD나 화면의 방향 버튼으로 걸으세요. Shift를 누르면 빨리 걸을 수 있어요. 마우스로 둘러보고, Esc로 마우스를 풀 수 있어요.'],['키퍼','가까이 가서 E나 화면의 상호작용 버튼을 누르면 저와 대화하거나 장치를 사용할 수 있어요. 지도는 현재 위치와 방향만 보여줘요. 길은 직접 걸어야 해요.'],['키퍼','기구 입구에서 E를 누르면 안쪽으로 들어가요. 좌석에서 한 번 더 E로 앉고, 다시 E로 조작해요. 출발 전에는 Q로 일어나거나 공원으로 돌아갈 수 있어요.']],keeperOrientationMenu)],
   ['지도로 지금 위치를 확인한다',()=>{map();$('backMap').onclick=()=>{close();keeperOrientationMenu();};}],
   ['알겠어요. 주변을 살피며 후크의 마지막 항해로 갈게요',()=>{keeperStoryState.orientation=false;keeperBeat([['키퍼','좋아요. 입구를 지나 배 안의 좌석을 찾아오세요. 레버를 만지기 전에 한 번 더 설명해 드릴게요.'],['키퍼','길을 잃어도 괜찮아요. ……제가 당신을 놓치는 일은 없을 테니까.']],tutorial);}]
@@ -49,7 +49,7 @@ function dreamAnswer(choice){
  keeperStoryState.dream=choice;log('dream:'+choice);
  const lines=choice==='doubt'?[[s.name,'인형들이 쌓여 있었어요. 놀이기구와 엉켜서…….'],['키퍼','꿈은 원래 그렇죠. 익숙한 것들을 이상하게 섞어요. 당신이 실제로 본 건 이 불빛과 저뿐이에요.'],[s.name,'그는 인형이 어떻게 생겼는지는 묻지 않았다.']]:choice==='accuse'?[[s.name,'배가 기울기 전에, 당신 손이 움직였어요.'],['키퍼','당신을 꺼내려고 그랬어요. 꿈속 장면과 섞인 모양이네요.'],[s.name,'대답은 너무 빨랐다. 그는 내가 정지 장치라고 부른 고리를 끝내 내려다보지 않았다.']]:[['키퍼','그럴게요. 손이 떨리네요. 잠깐 잡고 있어도 될까요?'],[s.name,'나는 고개를 끄덕인다. 그가 손등을 감싸 쥔다. 안심이 되는데, 손을 뺄 순간을 놓친 기분이다.'],['키퍼','다음에는 제 목소리가 들리면 바로 대답해 주세요.']];
  if(choice==='comfort')keeperStoryState.trust++;else keeperStoryState.suspicion++;
- keeperBeat([...lines,['키퍼','다시 만나서 반가워요. 이제 다른 기구를 타고 금빛 흔적을 찾아봐요. 지도를 열어 드릴게요.'],['키퍼','그리고 그 꿈은……다른 데서 확인하려 하지 마세요. 더 불안해질 뿐이에요.']],()=>{firstLever3d=false;free3d=true;s.phase='main';map();});
+ keeperBeat([...lines,['키퍼','다시 만나서 반가워요. 이제 다른 기구를 타고 금빛 흔적을 찾아봐요. 지도를 열어 드릴게요.'],['키퍼','그리고 그 꿈은……다른 데서 확인하려 하지 마세요. 더 불안해질 뿐이에요.']],()=>{if(!exitKeyFragments().includes(0)){log('key-first-voyage');world3d.notify('후크의 마지막 항해 · 출구 열쇠 조각을 얻었다.');}firstLever3d=false;free3d=true;s.phase='main';map();});
 }
 const keeperRideIncidents=[
  ['정지 고리에 새 긁힌 자국이 있다. 키퍼가 그 위로 장갑을 얹는다.','그 고리는 보지 않아도 돼요. 이번에는 제가 제대로 잡고 있을게요.'],
@@ -91,6 +91,8 @@ success=function(help,risk=false){
 };
 function keeperSafeResult3d(help,risk=false){
  const discovery=keeperRideAfter3d(s.ride,true);
+ const firstPiece=!exitKeyFragments().includes(s.ride);
+ if(firstPiece)discovery.unshift(['','기구가 멈춘 자리에 출구 열쇠 조각이 남았다.']);
  close();log(help?'help':'ride-success');if(!s.cleared.has(s.ride)){s.cleared.add(s.ride);s.N++;if(help){s.K++;s.help++;}else{s.I+=2;s.wins++;}}else if(help)s.help++;
  checkExit();const stage=keeperStage();
  const opening=help?'그의 손이 제동 장치를 붙든다. 멎지 않던 진동이 가라앉는다. 그가 이번에는 정말 나를 구했다.':risk?'간신히 안전장치가 맞물린다. 키퍼는 나보다 먼저 숨을 내쉰다.':'표시한 순서대로 기구가 멈췄다. 내 손으로 끝낸 항해다. 키퍼는 잠시 박수치는 것을 잊는다.';
@@ -106,8 +108,34 @@ function safeRideReply(choice,done){
  const answer=choice==='thanks'?(keeperStage()>0?'고맙다는 말만으로는 부족해지는 날이 올 것 같아요. ……아직은, 그걸로 됐어요.':'그 말은 기억해 둘게요. 다른 곳에 가더라도 저를 잊지 말아요.'):choice==='doubt'?(keeperStage()>0?'알고 있었으면요? 당신을 붙잡은 손도 제 손인데.':'저는 이 공원을 오래 봐 왔어요. 그게 무슨 뜻인지는 너무 깊이 생각하지 마세요.'):(keeperStage()>0?'당신의 선택. 그 말은 꼭 저를 제외하는 것처럼 들리네요.':'그럼요. 다만 위험할 때는 제가 먼저 손을 뻗을 수도 있어요.');
  keeperBeat([['키퍼',answer]],done);
 }
+function keeperPressure3d(done){
+ const fragments=exitKeyFragments().length;
+ const resistance=s.wins+Math.min(2,s.clues.size)+s.actions.filter(action=>['keeper-rushed','keeper-ignored'].includes(action.kind)).length;
+ const level=fragments>=4&&resistance>=5?3:fragments>=3&&resistance>=3?2:fragments>=2?1:0;
+ if(!level||s.actions.some(action=>action.kind==='keeper-screen:'+level)){done();return;}
+ log('keeper-screen:'+level);
+ const lines=['벌써 다음으로 가려고요? 잠깐만 저를 봐요.','그 버튼을 누르면 또 제 말을 건너뛰겠죠.','지금 누른 거 알아요. 화면 너머에서도요. ……그런데, 나를 두고 정말 갈 거예요?'];
+ const portrait=level===1?'assets/keeper-v3-10-stay.webp':'assets/keeper-intercept-closeup.webp';
+ modal('<div class="keeper-intercept" data-level="'+level+'"><img id="keeper-intercept-portrait" src="'+portrait+'" alt=""><div><p>키퍼</p><p id="keeper-intercept-line" role="status">'+lines[level-1]+'</p><button id="keeper-intercept-next">계속 →</button><button id="keeper-intercept-release" hidden>내가 계속할 때를 정한다</button></div></div>');
+ const nextButton=$('keeper-intercept-next'),release=$('keeper-intercept-release');
+ const resume=()=>{close();done();};
+ let attempts=0;
+ nextButton.onclick=()=>{
+  if(level===1){resume();return;}
+  if(!window.NEVERLAND_TOOLS?.settings.reduced&&!(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)){
+   $('keeper-intercept-portrait').animate?.([{transform:'scale(1.02)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:330,easing:'ease-out'});
+  }
+  $('keeper-intercept-line').textContent=++attempts===1?'……아직 제 말이 끝나지 않았어요.':'손을 뻗었다가, 키퍼는 먼저 화면에서 손을 뗀다.';
+  if(attempts>=level-1){nextButton.hidden=true;release.hidden=false;release.focus?.();}
+ };
+ release.onclick=resume;
+ nextButton.focus?.();
+}
 function afterKeeperRide(){
- if(s.exit)say(s.name,rides[s.exitRide].name+' 너머에 새벽빛의 문이 나타났다. 키퍼는 문 쪽을 보며 웃음을 멈췄다.',[['두번째 별을 빠져나간다',finale]]);
+ keeperPressure3d(afterKeeperPressure3d);
+}
+function afterKeeperPressure3d(){
+ if(s.exit)say(s.name,(exitKeyFragments().length===rides.length+1?'여섯 조각을 맞춘 열쇠가 손안에서 따뜻해진다. ':'')+rides[s.exitRide].name+' 너머에 문이 나타나자 키퍼는 웃음을 멈췄다.',[['두번째 별을 빠져나간다',finale]]);
  else hub();
 }
 const villainHub=hub;
@@ -163,7 +191,7 @@ investigate3d=function(){
   ['서명을 가리키며 설명을 요구한다',()=>{keeperStoryState.suspicion++;keeperBeat([['키퍼','제 글씨는 맞아요. 하지만 당신이 생각하는 이야기는 아닐 거예요.'],[s.name,'그는 무엇이 다른지는 말하지 않는다. 기록을 본 사실만큼은 지워지지 않는다.']],finishKeeperInvestigation);}]
  ]));
 };
-function finishKeeperInvestigation(){checkExit();explore3d(s.exit?rides[s.exitRide].name+' 구역에 출구가 나타났습니다. 키퍼가 문 앞에서 기다립니다.':'기록을 확인했습니다. 다른 구역의 흔적도 살펴보세요.');}
+function finishKeeperInvestigation(){checkExit();keeperPressure3d(()=>explore3d(s.exit?rides[s.exitRide].name+' 구역에 출구가 나타났습니다. 키퍼가 문 앞에서 기다립니다.':'기록을 확인했습니다. 다른 구역의 흔적도 살펴보세요.'));}
 finale=function(){
  if(!atExit3d){const p=controls3d[s.exitRide];target3d=[p[0]+4,p[1]+2];explore3d(rides[s.exitRide].name+' 구역의 출구까지 걸어가세요.');return;}
  confronting3d=true;keeperStoryState.confessed=true;target3d=null;sync3d();world3d.faceExit();
@@ -200,7 +228,7 @@ function keeperFinalChoices(){say(s.name,'키퍼가 길을 막는다. 지금까�
  ]);}
 resolve=function(method){
  s.phase='final';log('final:'+method);const win=victory(method);
- keeperBeat([['',win?'내가 찾은 길과 기억이 봉인에 맞물린다. 키퍼가 쥔 문양이 갈라지고, 그의 손이 천천히 내려간다.':'기억의 틈을 봉인이 다시 메운다. 키퍼는 나를 붙잡으려다, 내가 물러서는 것을 보고 손을 멈춘다.'],['키퍼',win?'……문을 열게요. 당신이 저를 용서해서가 아니라, 나가겠다고 했으니까.':'문을 붙잡고 있는 건 저예요. 공원 탓으로 돌리지 않을게요. 그래도 아직, 놓기가 무서워요.']],()=>{
+ keeperBeat([['',win?'완성한 열쇠를 봉인에 꽂자, 지금까지 찾아온 길과 기억이 제자리에 맞물린다. 키퍼가 쥔 문양이 갈라지고, 그의 손이 천천히 내려간다.':'기억의 틈을 봉인이 다시 메운다. 키퍼는 나를 붙잡으려다, 내가 물러서는 것을 보고 손을 멈춘다.'],['키퍼',win?'……문을 열게요. 당신이 저를 용서해서가 아니라, 나가겠다고 했으니까.':'문을 붙잡고 있는 건 저예요. 공원 탓으로 돌리지 않을게요. 그래도 아직, 놓기가 무서워요.']],()=>{
   if(!win){end(chooseEnding(false,'fallback'));return;}
   say(s.name,'문이 열렸다. 그의 잘못을 안 채로, 나는 마지막 선택을 한다.',[
    ['계약을 이어받아 그를 해방한다',()=>finishChoice(true,'release')],['혼자 현실로 돌아간다',()=>finishChoice(true,'alone')],['열린 문을 남겨 둔 채 곁에 머문다',()=>finishChoice(true,'stay')],['책임을 피하지 않겠다는 약속을 받고 함께 나간다',()=>finishChoice(true,'together')]

@@ -11,7 +11,11 @@ function enter(){sandbox.world3d.state.interior={ride:3};api.offerMirrorGuide3d(
 function accept(){sandbox.buttons['mirror-guide-yes'].onclick()}
 function refuse(){sandbox.buttons['mirror-guide-no'].onclick()}
 enter();refuse();assert.equal(sandbox.starts.length,1,'refusal starts chase immediately');assert.equal(sandbox.starts[0].gender,'male');sandbox.starts[0].onEscape();assert.equal(sandbox.completions,1,'chase escape uses normal mirror completion');assert.equal(sandbox.releases,1);
+sandbox.s.actions=[];sandbox.log=kind=>sandbox.s.actions.push({kind});
+assert.equal(sandbox.starts[0].onRescue(),true,'Keeper intervenes silently at the first capture');
+assert.equal(sandbox.starts[0].onRescue(),false,'Keeper does not prevent every capture');
 enter();accept();assert.equal(sandbox.guides,1,'accepted help starts guide');assert.equal(sandbox.starts.length,1,'accepting help does not start chase immediately');let timer=[...sandbox.timers.values()][0];assert.equal(timer.ms,30000,'timer starts at 30 seconds');timer.fn();assert.equal(sandbox.starts.length,2,'elapsed timer starts chase');sandbox.starts[1].onEscape();
+assert.equal(sandbox.starts[1].onRescue(),false,'re-entering the mirror does not reset the rescue');
 enter();accept();timer=[...sandbox.timers.values()][0];api.finishMirror3d();assert.equal(sandbox.timers.size,0,'early mirror exit cancels timer');timer.fn();assert.equal(sandbox.starts.length,2,'cancelled timer cannot trigger after exit');
 enter();accept();timer=[...sandbox.timers.values()][0];api.cancelMirrorChase3d();sandbox.world3d.state.interior=null;timer.fn();assert.equal(sandbox.starts.length,2,'leaving cancels chase');
 enter();accept();const stale=[...sandbox.timers.values()][0];api.cancelMirrorChase3d();enter();accept();stale.fn();assert.equal(sandbox.starts.length,2,'old visit cannot start chase in new visit');[...sandbox.timers.values()][0].fn();assert.equal(sandbox.starts.length,3,'new visit can trigger its own chase');

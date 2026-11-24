@@ -23,7 +23,10 @@ function startMirrorChase3d(visit){
  cancelMirrorChase3d();
  if(!window.NeverlandChase?.start){world3d.notify('추격 장면을 불러오지 못했습니다. 미로 출구로 계속 이동하세요.');return;}
  mirrorChaseRunning=true;close();world3d.configure({paused:true});
- window.NeverlandChase.start({gender:s.gender,onEscape:finishMirror3d});
+ window.NeverlandChase.start({gender:s.gender,onEscape:finishMirror3d,onRescue(){
+  if(s.actions.some(action=>action.kind==='keeper-silent-rescue'))return false;
+  log('keeper-silent-rescue');return true;
+ }});
 }
 function offerMirrorGuide3d(){
  cancelMirrorChase3d();mirrorChaseRunning=false;
@@ -92,7 +95,8 @@ function sync3d(){
  world3d.configure({storyPhase:s.phase,paused:mirrorChaseRunning||!roaming||!!window.NEVERLAND_CHAPTER?.active||!!window.NEVERLAND_BOOTH_GAMES?.active||!!window.NEVERLAND_COASTER?.active||!!window.carnivalScene?.castleEntering||!!window.NEVERLAND_ROOM?.active||!!window.carnivalScene?.overview,free:free3d,intro:intro3d,firstCaptainRide:firstLever3d,keeperIntroduced:s.keeperIntroduced,keeperMelt,forcedRide:forcedRide3d===null?-1:forcedRide3d,ride:s.ride,cleared:[...s.cleared],clues:[...s.clues],exit:s.exit,exitRide:s.exitRide,target:target3d,confronting:confronting3d});
  if(inPassage){$('walk-title').textContent='장막 너머';$('walk-objective').textContent='뒤에서 키퍼의 목소리가 들린다. “제 목소리 들려요? 이제 눈을 떠요.” · 마우스 드래그 / ← →로 뒤를 돌아보세요.';$('ride-panel').hidden=true;return;}
  $('walk-title').textContent=world3d.state.interior?window.NEVERLAND_INTERIORS[world3d.state.interior.ride].name:rides[s.ride].name+' · 네버랜드';
- $('walk-progress').textContent='정상 탑승 '+s.cleared.size+' / 5 · 조사한 흔적 '+s.clues.size+' / 5';
+ const pieces=exitKeyFragments().length,total=rides.length+1;
+ $('walk-progress').textContent=(pieces===total?'출구 열쇠 완성':'출구 열쇠 조각 '+pieces+' / '+total)+' · 조사한 흔적 '+s.clues.size+' / 5';
  updateRideUI();
 }
 function explore3d(message){
@@ -173,11 +177,13 @@ map=function(){
  const nearCoaster=Math.hypot(p.x-coaster.door[0],p.z-coaster.door[1])<12;
  const place=nearShop?nearShop.name:nearCoaster?coaster.name:p.z>43?'그랜드 엔트리':distance<11?rides[nearestRide].name+' 구역':'순환 산책로';
  const labels=window.NEVERLAND_LAYOUT.rides.map(r=>[r.name,r.x,r.z]);
+ const pieces=exitKeyFragments();
+ const missing=[...rides.map((ride,i)=>[i,ride.name]),['coaster',coaster.name]].filter(([id])=>!pieces.includes(id)).map(([,name])=>name);
  const shops=window.NEVERLAND_LAYOUT.shops.map(({id,name,x,z})=>{
   const drinks=id==='drinks',labelX=x+Math.sign(x)*14,color=drinks?'#23594e':'#873950';
   return '<g><circle cx="'+x+'" cy="'+z+'" r="4.5" fill="'+color+'" stroke="#fff4ce" stroke-width=".7"/><text x="'+x+'" y="'+(z+1.1)+'" text-anchor="middle" fill="#fff4ce" font-size="3.2">'+(drinks?'음':'솜')+'</text><rect x="'+(labelX-13)+'" y="'+(z-2.7)+'" width="26" height="5.4" rx="1.3" fill="'+color+'"/><text x="'+labelX+'" y="'+(z+1)+'" class="map-building">'+name+'</text></g>';
  }).join('');
- modal('<div class="eyebrow">NEVERLAND / YOU ARE HERE</div><h1>네버랜드의 지도</h1><p>붉은 점이 지금 서 있는 위치입니다. 화살표는 바라보는 방향입니다.</p><div class="position-map"><svg viewBox="-76 -97 152 160" role="img" aria-label="네버랜드 지도 · 현재 위치: '+place+'"><rect x="-75" y="-96" width="150" height="158" rx="5" fill="#cbd6b9"/><circle cx="0" cy="-24" r="12" fill="none" stroke="#73b7b5" stroke-width="4"/><circle cx="0" cy="-24" r="16.5" fill="none" stroke="#eee2bc" stroke-width="4.5"/><circle cx="0" cy="-24" r="6" fill="#b29ac8"/><text x="0" y="-23" class="map-building">달빛 성</text><path d="M0 56V41L-9 33V18L0 14V-14M0 41L9 33V18L0 14M-15-51V-66.05H-19.4M-15-60H-19.4M-15-53.95H-19.4M15-51V-66.05H19.4M15-60H19.4M15-53.95H19.4M-10-24H10M0-34V-39M-23 1L-16-14M23 1L16-14M-23-53L-13-67M0-54L-13-67M-23-36L-12-36M23-36L12-36" stroke="#eee2bc" stroke-width="4" fill="none"/><rect x="-7" y="49" width="14" height="2" fill="#9f2936"/><text x="0" y="56" class="map-place">그랜드 엔트리</text>'+labels.map(([name,x,z],i)=>'<g class="map-landmark"><circle cx="'+x+'" cy="'+z+'" r="'+(i===0?3.6:5)+'" fill="#788d73" stroke="#57715f" stroke-width=".4"/><text x="'+x+'" y="'+(z+.9)+'" text-anchor="middle" fill="#fff8de" font-size="3">'+['⚓','✦','♞','◇','☕'][i]+'</text><text x="'+x+'" y="'+(z+8)+'" class="map-place">'+name+'</text></g>').join('')+shops+window.NEVERLAND_LAYOUT.games.map(({x,z,symbol,name})=>'<g><circle cx="'+x+'" cy="'+z+'" r="2.6" fill="#684676"/><text x="'+x+'" y="'+(z+1)+'" class="map-building">'+symbol+'</text><text x="'+(x+Math.sign(x)*13)+'" y="'+(z+1)+'" class="map-place">'+name+'</text></g>').join('')+'<g><path d="M-19-71Q-20-89-3-87T19-77Q20-72 9-73Z" fill="none" stroke="#824a65" stroke-width="1.2"/><circle cx="-13" cy="-67" r="3" fill="#824a65"/><text x="0" y="-62" class="map-place">'+coaster.name+'</text></g><text x="67" y="-87" class="map-place">북 ↑</text><g id="map-player" transform="translate('+p.x+' '+p.z+')"><circle r="2.4" fill="#b43149" stroke="#fff9e6" stroke-width=".7"/><path d="M0-5.5L-1.7-2.8H1.7Z" fill="#b43149" stroke="#fff9e6" stroke-width=".35" transform="rotate('+(-p.yaw*180/Math.PI)+')"/></g></svg></div><p class="map-current" role="status">● 현재 위치: '+place+'</p><p>북쪽 별빛 광장 · 서쪽 별빛 음료 코너 / 동쪽 달구름 솜사탕</p><button id="backMap">닫기</button>');
+ modal('<div class="eyebrow">NEVERLAND / YOU ARE HERE</div><h1>네버랜드의 지도</h1><p>붉은 점이 지금 서 있는 위치입니다. 화살표는 바라보는 방향입니다.</p><div class="position-map"><svg viewBox="-76 -97 152 160" role="img" aria-label="네버랜드 지도 · 현재 위치: '+place+'"><rect x="-75" y="-96" width="150" height="158" rx="5" fill="#cbd6b9"/><circle cx="0" cy="-24" r="12" fill="none" stroke="#73b7b5" stroke-width="4"/><circle cx="0" cy="-24" r="16.5" fill="none" stroke="#eee2bc" stroke-width="4.5"/><circle cx="0" cy="-24" r="6" fill="#b29ac8"/><text x="0" y="-23" class="map-building">달빛 성</text><path d="M0 56V41L-9 33V18L0 14V-14M0 41L9 33V18L0 14M-15-51V-66.05H-19.4M-15-60H-19.4M-15-53.95H-19.4M15-51V-66.05H19.4M15-60H19.4M15-53.95H19.4M-10-24H10M0-34V-39M-23 1L-16-14M23 1L16-14M-23-53L-13-67M0-54L-13-67M-23-36L-12-36M23-36L12-36" stroke="#eee2bc" stroke-width="4" fill="none"/><rect x="-7" y="49" width="14" height="2" fill="#9f2936"/><text x="0" y="56" class="map-place">그랜드 엔트리</text>'+labels.map(([name,x,z],i)=>'<g class="map-landmark"><circle cx="'+x+'" cy="'+z+'" r="'+(i===0?3.6:5)+'" fill="#788d73" stroke="#57715f" stroke-width=".4"/><text x="'+x+'" y="'+(z+.9)+'" text-anchor="middle" fill="#fff8de" font-size="3">'+['⚓','✦','♞','◇','☕'][i]+'</text><text x="'+x+'" y="'+(z+8)+'" class="map-place">'+name+'</text></g>').join('')+shops+window.NEVERLAND_LAYOUT.games.map(({x,z,symbol,name})=>'<g><circle cx="'+x+'" cy="'+z+'" r="2.6" fill="#684676"/><text x="'+x+'" y="'+(z+1)+'" class="map-building">'+symbol+'</text><text x="'+(x+Math.sign(x)*13)+'" y="'+(z+1)+'" class="map-place">'+name+'</text></g>').join('')+'<g><path d="M-19-71Q-20-89-3-87T19-77Q20-72 9-73Z" fill="none" stroke="#824a65" stroke-width="1.2"/><circle cx="-13" cy="-67" r="3" fill="#824a65"/><text x="0" y="-62" class="map-place">'+coaster.name+'</text></g><text x="67" y="-87" class="map-place">북 ↑</text><g id="map-player" transform="translate('+p.x+' '+p.z+')"><circle r="2.4" fill="#b43149" stroke="#fff9e6" stroke-width=".7"/><path d="M0-5.5L-1.7-2.8H1.7Z" fill="#b43149" stroke="#fff9e6" stroke-width=".35" transform="rotate('+(-p.yaw*180/Math.PI)+')"/></g></svg></div><p class="map-current" role="status">● 현재 위치: '+place+'</p><p>북쪽 별빛 광장 · 서쪽 별빛 음료 코너 / 동쪽 달구름 솜사탕</p><p>'+(missing.length?'남은 열쇠 조각 · '+missing.join(' / '):'출구 열쇠 완성')+'</p><button id="backMap">닫기</button>');
  if(s.exit){
   const [x,z]=controls3d[s.exitRide],marker=document.createElementNS('http://www.w3.org/2000/svg','g');
   marker.setAttribute('id','map-exit');marker.setAttribute('transform','translate('+(x+4)+' '+(z+2)+')');
@@ -230,7 +236,13 @@ world3d.connect(action=>{
  if(action.type==='mascot'){window.NEVERLAND_MASCOT.catDialogue(false,action.place);return;}
  if(action.type==='booth-game'){openShop3d(window.NEVERLAND_LAYOUT.games.find(game=>game.id===action.game));return;}
  if(action.type==='coaster'&&window.NEVERLAND_COASTER){
-  const board=()=>{world3d.configure({paused:true});window.NEVERLAND_COASTER.open(completed=>{const lines=completed&&typeof keeperRideAfter3d==='function'?keeperRideAfter3d('coaster'):[];if(completed)log('coaster-story-complete');const done=()=>{explore3d();$('walking-map').focus?.();};if(lines.length)story(lines,done);else done();});};
+  const board=()=>{world3d.configure({paused:true});window.NEVERLAND_COASTER.open(completed=>{
+   const lines=completed&&typeof keeperRideAfter3d==='function'?keeperRideAfter3d('coaster'):[];
+   if(completed){const first=!exitKeyFragments().includes('coaster');log('coaster-story-complete');checkExit();if(first)lines.push(['','좌석 밑에서 출구 열쇠 조각을 꺼냈다.']);}
+   const done=()=>{explore3d();$('walking-map').focus?.();};
+   const finish=()=>{if(completed&&typeof keeperPressure3d==='function')keeperPressure3d(done);else done();};
+   if(lines.length)story(lines,finish);else finish();
+  });};
   const lines=free3d&&typeof keeperRideBefore3d==='function'?keeperRideBefore3d('coaster'):[];if(lines.length)playRideClues3d(lines,board);else board();
   return;
  }
@@ -254,12 +266,13 @@ world3d.connect(action=>{
   if(typeof keeperOrientation3d==='function'){keeperOrientation3d();return;}
   story([['키퍼','깨어나셨군요. 저는 이곳의 키퍼입니다. 즐거운 시간 되세요.'],['키퍼','출구요? 놀이기구 중 하나가 바깥과 이어져 있어요. 우선 후크의 마지막 항해로 가볼까요?'],['키퍼','붉은 레버를 STOP에서 GO까지 천천히 밀어주세요. 조명, 미동, 출발 준비… 마지막이 출발입니다.']],tutorial);return;
  }
- if(action.type==='control'){const enter=()=>{if(world3d.enterRide(action.ride)){target3d=null;if(action.ride===3)pendingRideResult={kind:'mirror',help:false,risk:false};explore3d();if(action.ride===3)offerMirrorGuide3d();}};const clues=free3d&&typeof keeperRideBefore3d==='function'?keeperRideBefore3d(action.ride):[];if(clues.length)playRideClues3d(clues,enter);else enter();return;}
+ if(action.type==='control'){const enter=()=>{if(world3d.enterRide(action.ride)){const recent=s.actions.slice(s.actions.findLastIndex(action=>action.kind==='travel')+1);if(free3d&&!recent.some(action=>action.kind==='keeper-visited'||action.kind==='keeper-ignored'))log('keeper-ignored');target3d=null;if(action.ride===3)pendingRideResult={kind:'mirror',help:false,risk:false};explore3d();if(action.ride===3)offerMirrorGuide3d();}};const clues=free3d&&typeof keeperRideBefore3d==='function'?keeperRideBefore3d(action.ride):[];if(clues.length)playRideClues3d(clues,enter);else enter();return;}
  if(action.type==='interior-control'){
   const inside=world3d.state.interior;if(!inside)return;if(inside.ride!==3&&!inside.seated){world3d.notify('좌석에 가까이 가서 E로 먼저 탑승하세요.');return;}
   target3d=null;atControl3d=true;
   try{if(firstLever3d&&typeof keeperFirstBoarding3d==='function'){keeperFirstBoarding3d();}else if(firstLever3d){firstLever3d=false;original3d.tutorial();const launch=$('launch').onclick;$('launch').onclick=()=>{close();pendingRideResult={kind:'tutorial',commit:launch};world3d.setRidePower(100);world3d.startRide(8);explore3d('첫 항해가 시작됩니다. 안전 손잡이를 잡고 앞을 바라보세요.');};}else openPuzzle();}finally{atControl3d=false;}
  }else if(action.type==='keeper'){
+  log('keeper-visited');
   if(firstLever3d&&typeof keeperFirstBoardingMenu==='function')keeperBeat([['키퍼','배 안의 좌석에 앉으면 레버를 설명해 드릴게요. 지금은 천천히 둘러봐도 좋아요.']],tutorial);else if(firstLever3d)story([['키퍼','붉은 레버를 STOP에서 GO까지 천천히 밀어주세요.']],tutorial);else hub();
  }else if(action.type==='clue')investigate3d();
  else if(action.type==='exit'){atExit3d=true;try{finale();}finally{atExit3d=false;}}

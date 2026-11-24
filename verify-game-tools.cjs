@@ -12,7 +12,7 @@ window.NEVERLAND_COASTER={active:false,open(callback){this.active=true;this.onRe
 tools.jump('coaster');test(tools.testing&&window.NEVERLAND_COASTER.active,'coaster opens in test mode');test(world3d.state.player.x===NEVERLAND_LAYOUT.coaster.door[0]&&world3d.state.player.z===NEVERLAND_LAYOUT.coaster.door[1],'coaster return position is station');
 tools.jump('ride',1);test(!window.NEVERLAND_COASTER.active,'next jump closes coaster');
 tools.jump('ride',1);world3d.forceBoard(1);world3d.startRide();tools.jump('park',1);test(!world3d.state.interior&&!world3d.state.passage&&free3d,'can leave running test ride');
-tools.jump('exit');test(s.exit&&s.cleared.size===4&&world3d.state.config.exit,'exit checkpoint creates physical exit');
+tools.jump('exit');test(s.exit&&exitKeyFragments().length===6&&world3d.state.config.exit,'exit checkpoint creates physical exit');
 tools.jump('branch');test(keeperStoryState.confessed&&confronting3d&&$('choices').children.length===3,'branch has real resolution callbacks');
 test(victory('challenge')&&victory('memory')&&victory('trust'),'branch preset supports all methods');
 test(chooseEnding(true,'release')===1&&chooseEnding(true,'alone')===2&&chooseEnding(true,'stay')===3&&chooseEnding(true,'together')===5,'branch preset reaches all positive endings');

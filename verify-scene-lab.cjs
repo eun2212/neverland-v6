@@ -35,6 +35,10 @@ test(roomOptions.encounter==='returned'&&s.boothVisits[booth.id]==='cleared','ig
 roomOptions.leave();
 openShop3d(booth);test(roomOptions.encounter==='reven','resolved booth never repeats its threat');
 tools.jump('dream','accuse');test(keeperStoryState.dream==='accuse','dream shortcut records selected branch');
+tools.jump('keeper-pressure');test(!s.exit&&$('overlay').children.length>0,'screen takeover opens before the exit');
+$('keeper-intercept-next').onclick();test($('overlay').children.length>0,'first click does not advance');
+$('keeper-intercept-next').onclick();test(!$('keeper-intercept-release').hidden,'second insistence exposes the way forward');
+$('keeper-intercept-release').onclick();test($('stage').classList.contains('walking'),'takeover restores the park');
 test(destroyed>0,'opening a different checkpoint destroys old mounted control');
 test(tools.testing,'new checkpoints stay in test mode');tools.jump('title');test(!tools.testing&&s.phase==='profile','title exits testing');
 \`);console.log('PASS: '+assertions+' assertions including fine-grained scene checkpoints and cleanup.');`;

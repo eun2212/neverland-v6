@@ -124,6 +124,7 @@
   s.catStopUsed=story.catStopUsed===true;
   s.boothVisits=story.boothVisits??{};
  Object.assign(keeperStoryState,decode(keeper,['dream','stance',...keeperNumbers,...keeperFlags],keeperSets));
+  if(progress.free&&!exitKeyFragments().includes(0))s.actions.push({kind:'key-first-voyage',ride:0});
   free3d=progress.free;intro3d=progress.intro;firstLever3d=progress.firstLever;target3d=progress.target;
   close();
   if(room?.first)sync3d();
