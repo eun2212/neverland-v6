@@ -73,6 +73,12 @@ function nearest(){
  if(!started||blocked()||window.NEVERLAND_MASCOT?.active)return null;
  if(config.epilogue)return window.NEVERLAND_ENDING?.nearest(player)||null;
  if(passage)return null;
+ if(config.exit&&!interior){
+  const [x,z]=rides[config.exitRide].control;
+  if(Math.hypot(player.x-(x+4),player.z-(z+2))<4.5){
+   return{type:'exit',ride:config.exitRide,label:'E · 두번째 별을 빠져나간다'};
+  }
+ }
  const castAction=window.NEVERLAND_CAST?.nearest(player,interior,config);if(castAction)return castAction;
  if(interior){const d=window.NEVERLAND_INTERIORS[interior.ride],near=p=>p&&Math.hypot(player.x-p[0],player.z-p[1])<1.7;
   if(interior.running)return{type:'ride-running',ride:interior.ride,label:'탑승 중 · 주변을 둘러보세요 ('+Math.round(interior.progress*100)+'%)'};
@@ -98,7 +104,6 @@ function nearest(){
  const cat=window.NEVERLAND_MASCOT?.catSpot;
  if(config.free&&config.forcedRide<0&&cat&&Math.hypot(player.x-cat.x,player.z-cat.z)<2.15)return{type:'mascot',label:'E · 고양이에게 다가가기'};
  if(layout.castleDistance(player.x,player.z)<4)return{type:'castle',label:'E · 달빛 성에 들어가기'};
- if(config.exit&&i===config.exitRide&&Math.hypot(player.x-(r.control[0]+4),player.z-(r.control[1]+2))<2.6)return{type:'exit',ride:i,label:'E · 새벽의 출구에서 키퍼와 마주한다'};
  if(config.keeperIntroduced&&Math.hypot(player.x-keeper.x,player.z-keeper.z)<3.2)return{type:'keeper',ride:i,label:'E · 키퍼에게 말 걸기'};
  if(Math.hypot(player.x-r.control[0],player.z-r.control[1])<2.65)return{type:'control',ride:i,label:'E · '+r.name+' 안으로 들어가기'};
  const c=cluePoints[i];if(config.free&&Math.hypot(player.x-c[0],player.z-c[1])<2.5)return{type:'clue',ride:i,label:'E · '+(config.clues.includes(i)?'흔적을 다시 살핀다':'난간 아래의 흔적을 조사한다')};
@@ -113,7 +118,7 @@ function drawMarkers(){
   const reduced=window.NEVERLAND_TOOLS?.settings.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!config.paused){
    exitRevealAge+=Math.max(0,Math.min(.05,elapsed-exitRevealLast));
-   if(!exitRevealAnnounced){exitRevealAnnounced=true;toast('안개 속에 흩어진 빛이 모여, 새벽의 출구가 나타납니다. 지도에서 위치를 확인하세요.');if(audio&&!muted){for(const [i,f]of [523.25,659.25,783.99].entries())tone(f,audio.currentTime+i*.22,1.8,.07,'sine');}}
+   if(!exitRevealAnnounced){exitRevealAnnounced=true;toast('안개 속에 흩어진 빛이 모여 출구가 나타났습니다. 지도에서 「두번째 별을 빠져나간다」를 찾으세요.');if(audio&&!muted){for(const [i,f]of [523.25,659.25,783.99].entries())tone(f,audio.currentTime+i*.22,1.8,.07,'sine');}}
   }
   exitRevealLast=elapsed;
   const r=rides[config.exitRide],x=r.control[0]+4,z=r.control[1]+2;

@@ -1,7 +1,7 @@
 'use strict';
 (function(){
 let active=null,group=null,models=null,saved=new Map(),lastTime=null,savedFog=null;
-const descriptions={1:['새로운 키퍼 · 별을 보관하는 서고','관리대까지 걸어가 모자를 이어받으세요.'],2:['새벽의 출구 · 별빛 회랑','열린 문을 향해 걸어가세요. 문턱을 직접 넘으면 이야기가 끝납니다.'],3:['끝나지 않는 왈츠 · 별빛 정원','불빛이 돌아온 공원입니다. 키퍼에게 다가가 손을 잡으세요.'],4:['마지막 좌석','주변을 마지막으로 바라보세요.'],5:['우리가 설계할 내일 · 별자리 설계실','창가 책상에서 설계도를 집은 뒤 키퍼에게 건네세요.']};
+const descriptions={1:['새로운 키퍼 · 별을 보관하는 서고','관리대까지 걸어가 모자를 이어받으세요.'],2:['두번째 별을 빠져나간다 · 별빛 회랑','열린 문을 향해 걸어가세요. 문턱을 직접 넘으면 이야기가 끝납니다.'],3:['끝나지 않는 왈츠 · 별빛 정원','불빛이 돌아온 공원입니다. 키퍼에게 다가가 손을 잡으세요.'],4:['마지막 좌석','주변을 마지막으로 바라보세요.'],5:['우리가 설계할 내일 · 별자리 설계실','창가 책상에서 설계도를 집은 뒤 키퍼에게 건네세요.']};
 const routes={1:[0,-1],2:[0,6.6],3:[0,-11.6],5:[-2,-1]};
 function nearest(p){if(!active||active.fade!==null||active.dialogue||active.id===4)return null;const id=active.id,q=id===5&&active.paper?[2,-2]:routes[id];if(Math.hypot(p.x-q[0],p.z-q[1])>1.7)return null;return{type:'epilogue',label:'E · '+(id===2?'뒤에 남은 키퍼를 바라본다':id===1?'모자를 이어받는다':id===3?'키퍼의 손을 잡는다':active.paper?'설계도를 건네고 함께 앉는다':'설계도를 집어 든다')};}
 function valid(x,z){if(!active||active.fade!==null||active.id===4)return false;if(active.id===3)return x>=-7&&x<=7&&z>=-17&&z<=-5;if(active.id===1)return x>=-13&&x<=13&&z>=-20&&z<=10;if(active.id===5){if(x< -15||x>15||z< -17||z>10)return false;for(const xx of[-12,-7,7,12])for(const zz of[-12,-7,0,6])if(Math.abs(x-xx)<1.5&&Math.abs(z-zz)<1.05)return false;}else if(x< -7||x>7||z< -8||z>7)return false;if(active.id===5&&z<-.6&&z> -2.4&&(Math.abs(x-2)<1.25||Math.abs(x+2)<1.25))return false;return true;}

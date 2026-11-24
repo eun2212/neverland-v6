@@ -164,7 +164,7 @@ map=function(){
   const [x,z]=controls3d[s.exitRide],marker=document.createElementNS('http://www.w3.org/2000/svg','g');
   marker.setAttribute('id','map-exit');marker.setAttribute('transform','translate('+(x+4)+' '+(z+2)+')');
   marker.setAttribute('class',world3d.state.exitReveal.age<6?'exit-emerging':'');
-  marker.innerHTML='<circle class="map-exit-aura" r="4" fill="#fff0a0" fill-opacity=".25" stroke="#e7c168" stroke-width=".3"/><g class="map-exit-door"><rect x="-2" y="-3" width="4" height="5" rx=".6" fill="#fff1a6" stroke="#986626" stroke-width=".6"/><path d="M-1 1V-2H1V1" fill="none" stroke="#986626" stroke-width=".5"/></g><text y="-5" class="map-place">출구 · 키퍼</text>';
+  marker.innerHTML='<circle class="map-exit-aura" r="4" fill="#fff0a0" fill-opacity=".25" stroke="#e7c168" stroke-width=".3"/><g class="map-exit-door"><rect x="-2" y="-3" width="4" height="5" rx=".6" fill="#fff1a6" stroke="#986626" stroke-width=".6"/><path d="M-1 1V-2H1V1" fill="none" stroke="#986626" stroke-width=".5"/></g><text y="-5" class="map-place">두번째 별을 빠져나간다</text>';
   const svg=document.querySelector('.position-map svg');svg.append(marker);svg.append($('map-player'));
  }
  $('backMap').onclick=()=>explore3d();sync3d();
@@ -172,7 +172,7 @@ map=function(){
 arriveAtRide=function(i){
  if(forcedRide3d!==null)return;
  close();s.ride=i;s.visited.add(i);s.talks=0;log('travel');target3d=null;
- explore3d(rides[i].name+' 구역에 도착했습니다. 키퍼, 조작대, 금빛 흔적을 찾아보세요.');
+ explore3d(s.exit&&i===s.exitRide?'금빛 문으로 다가가 「두번째 별을 빠져나간다」를 선택하세요.':rides[i].name+' 구역에 도착했습니다. 키퍼, 조작대, 금빛 흔적을 찾아보세요.');
 };
 openPuzzle=function(){
  if(!atControl3d){const inside=world3d.state.interior;if(inside){if(inside.ride!==3&&inside.seated){original3d.openPuzzle();sync3d();return;}explore3d(inside.ride===3?'흑백 미로의 반대편 흰 출구를 찾아 E를 누르세요.':'좌석에 다가가 E로 탑승한 뒤 장치를 조작하세요.');return;}target3d=controls3d[s.ride];explore3d(rides[s.ride].name+' 입구에 다가가 E로 내부 공간에 들어가세요.');return;}

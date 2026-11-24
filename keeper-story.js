@@ -107,7 +107,7 @@ function safeRideReply(choice,done){
  keeperBeat([['키퍼',answer]],done);
 }
 function afterKeeperRide(){
- if(s.exit)say(s.name,rides[s.exitRide].name+' 너머에 새벽빛의 문이 나타났다. 키퍼는 문 쪽을 보며 웃음을 멈췄다.',[['출구에서 키퍼와 마주한다',finale],['흔적을 더 살피고 준비한다',()=>hub()]]);
+ if(s.exit)say(s.name,rides[s.exitRide].name+' 너머에 새벽빛의 문이 나타났다. 키퍼는 문 쪽을 보며 웃음을 멈췄다.',[['두번째 별을 빠져나간다',finale]]);
  else hub();
 }
 const villainHub=hub;
