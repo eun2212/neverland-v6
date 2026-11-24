@@ -232,7 +232,7 @@
     ['키퍼','그만해. 이번에는 이 사람을 보내 줘.'],
     ['','고양이가 있던 자리에서 거대한 형체가 일어선다. 난간이 솟아 길을 여러 갈래로 가른다. 키퍼가 열쇠를 꺾어 열린 문틈에 끼운다.'],
     ['키퍼','제가 남긴 별을 따라가요. 문이 닫히기 전에 건너요!']
-   ],()=>start(()=>oldChoice(win,choice),origin));
+   ],()=>start(()=>oldChoice(win,choice),origin),{monster:true});
    return;
   }
   return oldChoice(win,choice);

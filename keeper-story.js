@@ -186,7 +186,7 @@ function keeperPastReveal(){
   ['네버랜드','그래도 네가 곁에 있어 줬잖아. 이 손님도 남으면 셋이 함께 있을 수 있어.'],
   [s.name,'즐거웠던 시간을 기억하는 것과 그 안에 갇혀 있는 것은 다르다. 내가 어디에 있을지는 내가 정한다.']
  ];
- (window.NEVERLAND_DUO?.play||story)(lines,keeperConfessionChoices);
+ (window.NEVERLAND_DUO?.play||story)(lines,keeperConfessionChoices,{monster:true});
 }
 function keeperConfessionChoices(){
  say(s.name,'구해 준 손과 위험에 밀어 넣은 손이 같았다.',[
