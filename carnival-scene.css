@@ -14,3 +14,15 @@
 .fracture-walk #world-mobile button:not([data-key="w"]){display:none}
 .fracture-walk #walk-journal{background:#08080bd9;border-color:#8e8e96;color:#ddd}.fracture-walk #walk-title{color:#fff}
 .fracture-walk #world-mobile button[data-key="w"]{min-width:110px;background:#121216;border-color:#aaa;color:#fff}
+#reven-memory{position:fixed;inset:0;z-index:52;color:#fff2d0;pointer-events:none}
+.reven-memory-active #stage,.reven-memory-active #walk-journal,.reven-memory-active #world-interact,.reven-memory-active #world-caption{visibility:hidden}
+.reven-memory-active #world-root{z-index:13}
+.reven-memory-active #scenic-view{visibility:hidden}
+#reven-memory::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 52%,#160e24cf);pointer-events:none}
+#reven-memory[data-phase="dark"]::before{background:#0a0712}
+.reven-memory-copy{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);width:min(92vw,46rem);padding:1rem 1.2rem;border:1px solid #d3aa70;background:#23192ced;border-radius:.5rem}
+.reven-memory-copy p{margin:.45rem 0;line-height:1.5}
+#reven-memory button{pointer-events:auto;min-height:44px;color:#ffedc9;background:#362846;border:1px solid #c6a271}
+.reven-memory-controls{display:none}
+.reven-memory-rescue{position:fixed;z-index:53}
+@media(pointer:coarse){.reven-memory-copy{bottom:3.75rem}.reven-memory-controls{display:flex;position:absolute;bottom:.5rem;left:50%;transform:translateX(-50%);gap:.35rem}}

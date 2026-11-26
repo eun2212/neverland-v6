@@ -22,6 +22,7 @@
   return {...pick(value,fields),...Object.fromEntries(sets.map(key=>[key,new Set(value[key])]))};
  }
  function reason(){
+  if(window.carnivalScene?.memoryActive)return '레븐의 기억을 보고 나서 저장할 수 있습니다.';
   if(window.NEVERLAND_MASCOT?.active)return '마지막 추격 중에는 저장할 수 없습니다.';
   const world=world3d.state;
   if(window.NEVERLAND_BOOTH_GAMES?.active)return '미니게임을 마치고 공원으로 돌아오면 저장할 수 있습니다.';

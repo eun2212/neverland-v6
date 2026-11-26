@@ -333,10 +333,15 @@ const blurMat=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:
 const combineMat=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{source:{value:hdr.texture},glow:{value:blurB.texture},vision:{value:-1},aspect:{value:1},mazeLight:{value:-1}},vertexShader:postVertex,fragmentShader:'varying vec2 v;uniform sampler2D source;uniform sampler2D glow;uniform float vision;uniform float aspect;uniform float mazeLight;void main(){vec3 c=(texture2D(source,v).rgb+texture2D(glow,v).rgb*.18)*1.0;c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);vec3 finalColor=pow(c,vec3(1./2.2));if(vision>=0.&&vision<.995){float aperture=mix(.10,1.15,pow(vision,.72));vec2 lens=(v-.5)*vec2(aspect,1.);finalColor*=1.-smoothstep(aperture*.72,aperture,length(lens));}if(mazeLight>=0.){float grey=dot(finalColor,vec3(.299,.587,.114));finalColor=vec3(grey)*mazeLight;}gl_FragColor=vec4(finalColor,1.);}'});
 renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
 function renderBloom(w,h,view=scene){const rw=Math.floor(w*renderer.getPixelRatio()),rh=Math.floor(h*renderer.getPixelRatio());if(hdr.width!==rw||hdr.height!==rh){hdr.setSize(rw,rh);blurA.setSize(Math.ceil(rw/2),Math.ceil(rh/2));blurB.setSize(Math.ceil(rw/2),Math.ceil(rh/2));}if(qualityFrames++%15===0)renderer.shadowMap.needsUpdate=true;renderer.setRenderTarget(hdr);renderer.render(view,camera);postQuad.material=blurMat;blurMat.uniforms.source.value=hdr.texture;blurMat.uniforms.direction.value.set(2/rw,0);blurMat.uniforms.threshold.value=2.0;renderer.setRenderTarget(blurA);renderer.render(postScene,postCamera);blurMat.uniforms.source.value=blurA.texture;blurMat.uniforms.direction.value.set(0,2/rh);blurMat.uniforms.threshold.value=0;renderer.setRenderTarget(blurB);renderer.render(postScene,postCamera);postQuad.material=combineMat;renderer.setRenderTarget(null);renderer.render(postScene,postCamera);}
+let revenMemory=null;
 function render(){requestAnimationFrame(render);const t=clock.getElapsedTime(),state=window.neverlandWorld?.state;if(!state)return;
  const w=root.clientWidth,h=root.clientHeight;if(renderer.domElement.width!==Math.floor(w*renderer.getPixelRatio())||renderer.domElement.height!==Math.floor(h*renderer.getPixelRatio())){renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<.7?78:65;camera.updateProjectionMatrix();}
  const desiredFov=state.passage?(w/h<.85?98:75):overview?(w/h<.7?78:48):(w/h<.7?78:65);if(camera.fov!==desiredFov){camera.fov=desiredFov;camera.updateProjectionMatrix();}const p=state.player;if(overview){const a=.12,fit=Math.max(1,.72/(w/h));camera.position.set(Math.sin(a)*125*fit,95*fit,Math.cos(a)*125*fit-20);camera.lookAt(0,0,-20);}else{camera.position.set(p.x,p.eye+L.terrain(p.x,p.z),p.z);camera.rotation.order='YXZ';camera.rotation.set(p.pitch,p.yaw,0);}
  const reduced=window.NEVERLAND_TOOLS?.settings.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(revenMemory?.active){
+  const view=revenMemory.render(camera,t,reduced);
+  if(view){combineMat.uniforms.vision.value=-1;combineMat.uniforms.mazeLight.value=-1;renderBloom(w,h,view);return;}
+ }
  mascotModels.update(state,t,reduced);
  if(window.NEVERLAND_MASCOT?.reveal){
   combineMat.uniforms.vision.value=-1;combineMat.uniforms.mazeLight.value=-1;
@@ -397,7 +402,15 @@ function render(){requestAnimationFrame(render);const t=clock.getElapsedTime(),s
  window.NEVERLAND_CAST?.render(T,scene,state,t);window.NEVERLAND_BGM?.update(state,state.config.storyPhase);
  if(state.config.epilogue){keeperSprite.visible=false;clueGroups.forEach(o=>o.visible=false);exitGroup.visible=particles.visible=revealBeams.visible=waypoint.visible=false;}window.NEVERLAND_ENDING?.render(T,scene,state,t);renderBloom(w,h);last=t;
 }
-window.carnivalScene={get castleEntering(){return !!castleEntry;},cancelCastleEntry(){castleEntry=null;root.classList.remove('castle-entering');},enterCastle(done){
+window.carnivalScene={
+ get memoryActive(){return !!revenMemory?.active;},
+ closeMemory(){revenMemory?.close();},
+ playMemory(done){
+  if(!window.NEVERLAND_REVEN_MEMORY)return false;
+  revenMemory??=window.NEVERLAND_REVEN_MEMORY({T,park:stat,boatPivot,wheel,carousel,tea,cube,ball,cylinder,beam,torus});
+  window.neverlandWorld.configure({paused:true});revenMemory.start(done);return true;
+ },
+ get castleEntering(){return !!castleEntry;},cancelCastleEntry(){castleEntry=null;root.classList.remove('castle-entering');},enterCastle(done){
  if(castleEntry)return true;
  if(window.NEVERLAND_TOOLS?.settings.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches)return false;
  const {x,z}=window.neverlandWorld.state.player;

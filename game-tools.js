@@ -42,6 +42,7 @@
   prepare();
   if(parkState){s=parkState.story;keeperStoryState=parkState.keeper;s.phase='main';s.talks=0;}
   if(where==='start'){free3d=false;keeperOrientation3d();}
+  else if(where==='reven-memory'){if(!window.carnivalScene?.playMemory?.(()=>explore3d('레븐의 기억에서 돌아왔다.')))explore3d();}
   else if(where==='keeper-pressure'){
    const level=id===1||id===2?id:3;
    s.cleared=new Set([0,1,2,3].slice(0,level+1));s.wins=level===1?0:level+1;
@@ -109,6 +110,7 @@
   card(storyGrid,'시작','키퍼의 첫 안내와 선택지',[['안내 대화',()=>jump('start')],['첫 사고 후',()=>jump('first')]]);
   card(storyGrid,'첫 꿈의 반응','사고 직후 선택한 대사부터 시작',[['의심',()=>jump('dream','doubt')],['위로 요청',()=>jump('dream','comfort')],['정지 장치 추궁',()=>jump('dream','accuse')]]);
   card(storyGrid,'키퍼의 개입','키퍼가 화면에 가까워지는 세 단계',[['개입 1단계',()=>jump('keeper-pressure',1)],['개입 2단계',()=>jump('keeper-pressure',2)],['개입 최고조',()=>jump('keeper-pressure',3)]]);
+  card(storyGrid,'레븐의 기억','낮은 시점으로 과거 네버랜드를 탐색',[['레븐의 과거',()=>jump('reven-memory')]]);
   card(storyGrid,'출구와 대치','출구 발견 이후의 장면',[['출구 등장',()=>jump('exit')],['최종 선택',()=>jump('branch')],['마지막 추격',()=>jump('chase')],['현실로 탈출',()=>jump('outside')]]);
   const ridesGrid=group('놀이기구','탑승 · 조작 · 강제 개입 · 운행 상태를 바로 확인');
   rides.forEach((ride,id)=>{

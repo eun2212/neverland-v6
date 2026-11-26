@@ -45,7 +45,23 @@ function updateRideUI(){const state=world3d.state,d=state.interior;if(state.pass
 function returnToPark(){if(!world3d.leaveRide()){world3d.notify('움직이는 동안에는 탑승을 마칠 때까지 기다려 주세요.');return;}cancelMirrorChase3d();pendingRideResult=null;explore3d('기구 입구로 돌아왔습니다. 다른 구역을 걸어서 둘러보세요.');}
 function interiorMap3d(){const state=world3d.state,d=window.NEVERLAND_INTERIORS[state.interior.ride],b=d.bounds,p=state.player;modal('<h1>'+d.name+'</h1><p>붉은 점은 현재 위치, 금빛 원은 좌석, 초록 문은 공원으로 돌아가는 곳입니다.</p><div class="position-map"><svg viewBox="'+(b[0]-2)+' '+(b[2]-2)+' '+(b[1]-b[0]+4)+' '+(b[3]-b[2]+4)+'" role="img" aria-label="놀이기구 내부 지도"><rect x="'+b[0]+'" y="'+b[2]+'" width="'+(b[1]-b[0])+'" height="'+(b[3]-b[2])+'" fill="#e1c993"/>'+d.walls.map(([x,z,w,h])=>'<rect x="'+(x-w/2)+'" y="'+(z-h/2)+'" width="'+w+'" height="'+h+'" fill="#335b4b"/>').join('')+(d.seat?'<circle cx="'+d.seat[0]+'" cy="'+d.seat[1]+'" r=".7" fill="#e4b44b"/>':'')+'<rect x="'+(d.control[0]-.4)+'" y="'+(d.control[1]-.4)+'" width=".8" height=".8" fill="#ad343a"/><circle cx="'+d.exit[0]+'" cy="'+d.exit[1]+'" r=".65" fill="#386a46"/>'+(d.finish?'<circle cx="'+d.finish[0]+'" cy="'+d.finish[1]+'" r=".65" fill="#e7e9ba"/>':'')+'<circle cx="'+p.x+'" cy="'+p.z+'" r=".4" fill="#c43146" stroke="#fff" stroke-width=".15"/></svg></div><button id="inside-map-close">닫기</button>');$('inside-map-close').onclick=()=>explore3d();}
 function keeperMeltLevel3d(){return s.exit||confronting3d?1:Math.min(.95,(s.survivedRides||0)*.19);}
-function commitSafeRide3d(help,risk=false){releaseForcedRide3d();s.talks=0;s.survivedRides=(s.survivedRides||0)+1;if(typeof keeperSafeResult3d==='function')keeperSafeResult3d(help,risk);else original3d.success(help,risk);}
+function playRevenMemory3d(piece,done){
+ const pieces=exitKeyFragments();
+ if(pieces.length!==2||pieces.includes(piece)||s.actions.some(action=>action.kind==='reven-memory')){done();return;}
+ if(!window.carnivalScene?.playMemory?.(()=>{
+  log('reven-memory');done();
+  const hand=document.createElement('img');
+  hand.src='assets/keeper-captain-lever-hand.png';hand.alt='';
+  hand.className='keeper-silent-rescue reven-memory-rescue';
+  document.body.append(hand);
+  hand.addEventListener('animationend',()=>hand.remove(),{once:true});
+  window.neverlandWorld.notify('키퍼의 손이 정지 고리를 붙잡는다. 말없이, 움직임이 멎을 때까지.');
+ }))done();
+}
+function commitSafeRide3d(help,risk=false){
+ releaseForcedRide3d();s.talks=0;s.survivedRides=(s.survivedRides||0)+1;
+ playRevenMemory3d(s.ride,()=>{if(typeof keeperSafeResult3d==='function')keeperSafeResult3d(help,risk);else original3d.success(help,risk);});
+}
 function releaseForcedRide3d(){forcedRide3d=null;world3d.configure({forcedRide:-1});}
 function restrictForcedChoices3d(){
  if(forcedRide3d===null||s.phase!=='puzzle')return;const actions=$('puzzleActions');if(!actions)return;
@@ -92,7 +108,7 @@ function sync3d(){
  restrictForcedChoices3d();
  document.body.classList.toggle('exploring',roaming);document.body.classList.toggle('forced-boarding',forcedRide3d!==null);
  document.getElementById('world-caption').hidden=!roaming;
- world3d.configure({storyPhase:s.phase,paused:mirrorChaseRunning||!roaming||!!window.NEVERLAND_CHAPTER?.active||!!window.NEVERLAND_BOOTH_GAMES?.active||!!window.NEVERLAND_COASTER?.active||!!window.carnivalScene?.castleEntering||!!window.NEVERLAND_ROOM?.active||!!window.carnivalScene?.overview,free:free3d,intro:intro3d,firstCaptainRide:firstLever3d,keeperIntroduced:s.keeperIntroduced,keeperMelt,forcedRide:forcedRide3d===null?-1:forcedRide3d,ride:s.ride,cleared:[...s.cleared],clues:[...s.clues],exit:s.exit,exitRide:s.exitRide,target:target3d,confronting:confronting3d});
+ world3d.configure({storyPhase:s.phase,paused:!!window.carnivalScene?.memoryActive||mirrorChaseRunning||!roaming||!!window.NEVERLAND_CHAPTER?.active||!!window.NEVERLAND_BOOTH_GAMES?.active||!!window.NEVERLAND_COASTER?.active||!!window.carnivalScene?.castleEntering||!!window.NEVERLAND_ROOM?.active||!!window.carnivalScene?.overview,free:free3d,intro:intro3d,firstCaptainRide:firstLever3d,keeperIntroduced:s.keeperIntroduced,keeperMelt,forcedRide:forcedRide3d===null?-1:forcedRide3d,ride:s.ride,cleared:[...s.cleared],clues:[...s.clues],exit:s.exit,exitRide:s.exitRide,target:target3d,confronting:confronting3d});
  if(inPassage){$('walk-title').textContent='장막 너머';$('walk-objective').textContent='뒤에서 키퍼의 목소리가 들린다. “제 목소리 들려요? 이제 눈을 떠요.” · 마우스 드래그 / ← →로 뒤를 돌아보세요.';$('ride-panel').hidden=true;return;}
  $('walk-title').textContent=world3d.state.interior?window.NEVERLAND_INTERIORS[world3d.state.interior.ride].name:rides[s.ride].name+' · 네버랜드';
  const pieces=exitKeyFragments().length,total=rides.length+1;
@@ -109,7 +125,7 @@ say=function(...args){$('stage').classList.remove('walking');original3d.say(...a
 modal=function(html){original3d.modal(html);sync3d();};
 close=function(){original3d.close();sync3d();};
 scene=function(mode){original3d.scene(mode);sync3d();};
-newGame=function(){window.NEVERLAND_CHAPTER?.reset();cancelMirrorChase3d();mirrorChaseRunning=false;window.NeverlandChase?.close?.();window.NEVERLAND_MASCOT?.clear();window.NEVERLAND_BOOTH_GAMES?.close();window.NEVERLAND_COASTER?.close();window.carnivalScene?.cancelCastleEntry?.();window.NEVERLAND_ROOM?.close();forcedRide3d=null;free3d=false;intro3d=false;firstLever3d=false;target3d=null;confronting3d=false;pendingRideResult=null;window.carnivalScene?.setOverview(false);$('scenic-view').textContent='전체 풍경';$('scenic-view').setAttribute('aria-pressed','false');world3d.reset();$('stage').classList.remove('walking');original3d.newGame();s.survivedRides=0;sync3d();};
+newGame=function(){window.carnivalScene?.closeMemory?.();window.NEVERLAND_CHAPTER?.reset();cancelMirrorChase3d();mirrorChaseRunning=false;window.NeverlandChase?.close?.();window.NEVERLAND_MASCOT?.clear();window.NEVERLAND_BOOTH_GAMES?.close();window.NEVERLAND_COASTER?.close();window.carnivalScene?.cancelCastleEntry?.();window.NEVERLAND_ROOM?.close();forcedRide3d=null;free3d=false;intro3d=false;firstLever3d=false;target3d=null;confronting3d=false;pendingRideResult=null;window.carnivalScene?.setOverview(false);$('scenic-view').textContent='전체 풍경';$('scenic-view').setAttribute('aria-pressed','false');world3d.reset();$('stage').classList.remove('walking');original3d.newGame();s.survivedRides=0;sync3d();};
 intro=function(){
  if(window.NEVERLAND_CHAPTER?.present('start',intro))return;
  world3d.audio();
@@ -238,10 +254,14 @@ world3d.connect(action=>{
  if(action.type==='coaster'&&window.NEVERLAND_COASTER){
   const board=()=>{world3d.configure({paused:true});window.NEVERLAND_COASTER.open(completed=>{
    const lines=completed&&typeof keeperRideAfter3d==='function'?keeperRideAfter3d('coaster'):[];
-   if(completed){const first=!exitKeyFragments().includes('coaster');log('coaster-story-complete');checkExit();if(first)lines.push(['','좌석 밑에서 출구 열쇠 조각을 꺼냈다.']);}
    const done=()=>{explore3d();$('walking-map').focus?.();};
    const finish=()=>{if(completed&&typeof keeperPressure3d==='function')keeperPressure3d(done);else done();};
-   if(lines.length)story(lines,finish);else finish();
+   if(!completed){finish();return;}
+   playRevenMemory3d('coaster',()=>{
+    const first=!exitKeyFragments().includes('coaster');log('coaster-story-complete');checkExit();
+    if(first)lines.push(['','좌석 밑에서 출구 열쇠 조각을 꺼냈다.']);
+    if(lines.length)story(lines,finish);else finish();
+   });
   });};
   const lines=free3d&&typeof keeperRideBefore3d==='function'?keeperRideBefore3d('coaster'):[];if(lines.length)playRideClues3d(lines,board);else board();
   return;
